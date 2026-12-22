@@ -18,15 +18,15 @@
       "id": "s5",
       "title": "הדמיה מקומית של אבני בניין",
       "content": [
-        "נדגים רק את עיבוד הנתונים המקומי."
+        "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש."
       ],
-      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "notes": "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
         "lab1"
       ],
       "type": "code",
       "level": "blocks",
-      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    result = lookup(course_id)\n    return result",
+      "code": "from deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites\n\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    prompt = question(course_id)\n    proposal = model.invoke([prompt])\n    result = prerequisites.invoke(proposal.tool_calls[0])\n    final = model.invoke([prompt, proposal, result])\n    return answer(final.text)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [

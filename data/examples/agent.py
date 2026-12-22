@@ -1,9 +1,10 @@
-from deckgen.catalog import load_catalog
+from langchain.agents import create_agent
+from deckgen.course import CourseModel, question, answer
+from deckgen.course import prerequisites, audit
 
 
 def run(course_id):
-    lookup = load_catalog().lookup
-    tools = {"prerequisites": lookup}
-    request = {"name": "prerequisites", "argument": course_id}
-    result = tools[request["name"]](request["argument"])
-    return result
+    agent = create_agent(CourseModel(), tools=[prerequisites],
+                         middleware=[audit([])])
+    state = agent.invoke({"messages": [question(course_id)]})
+    return answer(state["messages"][-1].text)

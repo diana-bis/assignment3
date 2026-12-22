@@ -63,15 +63,15 @@
       "id": "s5",
       "title": "הדמיה מקומית של אבני בניין",
       "content": [
-        "נדגים רק את עיבוד הנתונים המקומי."
+        "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש."
       ],
-      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "notes": "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
         "lab1"
       ],
       "type": "code",
       "level": "blocks",
-      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    result = lookup(course_id)\n    return result",
+      "code": "from deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites\n\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    prompt = question(course_id)\n    proposal = model.invoke([prompt])\n    result = prerequisites.invoke(proposal.tool_calls[0])\n    final = model.invoke([prompt, proposal, result])\n    return answer(final.text)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -117,15 +117,15 @@
       "id": "s8",
       "title": "הדמיה מקומית של תזמור",
       "content": [
-        "נדגים רק את עיבוד הנתונים המקומי."
+        "הגרף מנתב לפי תוצאת החיפוש בקטלוג המקומי."
       ],
-      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "notes": "הגרף מנתב לפי תוצאת החיפוש בקטלוג המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
         "lab2"
       ],
       "type": "code",
       "level": "graph",
-      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    state = {\"course\": course_id}\n    state[\"requirements\"] = lookup(state[\"course\"])\n    result = state[\"requirements\"]\n    return result",
+      "code": "from deckgen.course import course_graph, answer\n\n\ndef run(course_id):\n    graph = course_graph()\n    state = graph.invoke({\"course_id\": course_id})\n    return answer(state[\"result\"])",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -171,15 +171,15 @@
       "id": "s11",
       "title": "הדמיה מקומית של סוכן",
       "content": [
-        "נדגים רק את עיבוד הנתונים המקומי."
+        "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש."
       ],
-      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "notes": "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
         "lab3"
       ],
       "type": "code",
       "level": "agent",
-      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    tools = {\"prerequisites\": lookup}\n    request = {\"name\": \"prerequisites\", \"argument\": course_id}\n    result = tools[request[\"name\"]](request[\"argument\"])\n    return result",
+      "code": "from langchain.agents import create_agent\nfrom deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites, audit\n\n\ndef run(course_id):\n    agent = create_agent(CourseModel(), tools=[prerequisites],\n                         middleware=[audit([])])\n    state = agent.invoke({\"messages\": [question(course_id)]})\n    return answer(state[\"messages\"][-1].text)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -225,15 +225,15 @@
       "id": "s14",
       "title": "הדמיה מקומית של מסגרת לסוכן",
       "content": [
-        "נדגים רק את עיבוד הנתונים המקומי."
+        "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש."
       ],
-      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "notes": "הקוד מפעיל את המסגרת בפועל. החלטות המודל מתוסרטות מראש. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
         "lab4"
       ],
       "type": "code",
       "level": "deep",
-      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    plan = [course_id]\n    guide = {key: lookup(key) for key in plan}\n    result = guide[course_id]\n    return result",
+      "code": "from deckgen.agent import deep_lookup\nfrom deckgen.course import answer\n\n\ndef run(course_id):\n    state, saved = deep_lookup(course_id)\n    return answer(saved)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [

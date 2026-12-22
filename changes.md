@@ -1,5 +1,12 @@
 # Assignment 3 change log
 
+## Phase 3.5 • 2026-12-22
+
+- Appended 15 cells to assignment_03.ipynb and saved the measured outputs of the new demonstrations. Removing those cells reproduces the original notebook SHA-256 digest fff3c60588fa632a640d93d515f6c5156b4ac42080450bdc14488ea95b6c2445.
+- Replaced the Phase 1 simulations in data/examples and synchronized both slide fixtures. The actual local frameworks run with a deterministic BaseChatModel at levels 1, 3 and 4. Level 2 uses conditional LangGraph routing without a model. All examples share the same catalog tool.
+- Added deckgen/course.py for the tool, scripted model, graph and middleware. The factory in deckgen/agent.py uses an isolated virtual filesystem, explicit planning middleware and a single Deep Agent. The course-lookup Skill is specific to this demonstration. The answer file is read back before the temporary directory is removed.
+- Run All shows the CS201 and CS999 traces and compares the four results. Run `python -m pytest -q` for additional cases including CS101, CS301 and a modified Skill rule. All 100 tests passed. Existing Phase 2 PDF previews predate the changed code fixtures.
+
 ## Phase 3 • 2026-12-22
 
 - Appended four English notebook cells after the original eleven. Run the notebook in order or call `deckgen.demos.demonstrate()` from the project environment. Run the tests with `python -m pytest -q`.

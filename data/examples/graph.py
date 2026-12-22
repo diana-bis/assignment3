@@ -1,9 +1,7 @@
-from deckgen.catalog import load_catalog
+from deckgen.course import course_graph, answer
 
 
 def run(course_id):
-    lookup = load_catalog().lookup
-    state = {"course": course_id}
-    state["requirements"] = lookup(state["course"])
-    result = state["requirements"]
-    return result
+    graph = course_graph()
+    state = graph.invoke({"course_id": course_id})
+    return answer(state["result"])
