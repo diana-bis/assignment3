@@ -1,5 +1,13 @@
 # Assignment 3 change log
 
+## Phase 4 • 2026-12-22
+
+- Preserved all 32 notebook cells and their outputs. Appended eight cells demonstrating the scripted presentation run. Use Run All for the repair example or run `python -m pytest -q` for the complete offline checks.
+- The new four-levels-he-deck Skill and restricted presentation controller use the Phase 3 attempt evaluator and the single-agent factory. Each run exposes only staged public inputs and the Skill. Only host tools write drafts or presentations. The scripted model assembles teaching units from local rules and current inputs without reading the fixture outline. It can repair a diagnosed course-answer mismatch. Other unsupported feedback remains unresolved.
+- The [notebook run](reports/b2849cafa1c246c2b4b6159345c9c3be/summary.json) used seven scripted requests. Attempt 0 intentionally omitted the prerequisites on s5. Attempt 1 corrected the answer, built the [22-slide presentation](outputs/b2849cafa1c246c2b4b6159345c9c3be/1/presentation.pptx) and passed independent checks. See its [tool trace](reports/b2849cafa1c246c2b4b6159345c9c3be/trace.jsonl).
+- Exported the generated deck and the refreshed Phase 3.5 fixture previews in outputs/phase4/previews via read-only PowerPoint Open and SaveAs PDF (32). Reviewed the rendered deck and updated code slides. No visible clipping or PowerPoint text-bound overruns were observed. The previews are offline examples, separate from final submission files.
+- Running earlier cells also regenerated Phase 2 examples and Phase 3 evidence under fresh IDs. All 114 tests passed. No provider calls were made.
+
 ## Phase 3.5 • 2026-12-22
 
 - Appended 15 cells to assignment_03.ipynb and saved the measured outputs of the new demonstrations. Removing those cells reproduces the original notebook SHA-256 digest fff3c60588fa632a640d93d515f6c5156b4ac42080450bdc14488ea95b6c2445.

@@ -50,6 +50,39 @@ def _changes(previous, current):
     return changes or ["Retried without changes"]
 
 
+def evaluate_attempt(root, outputs, reports, attempt, draft, previous, *, frozen=False):
+    """Freeze, check, render and persist one attempt for either controller."""
+    folder = directory(outputs, str(attempt))
+    evidence = directory(reports, str(attempt))
+    if frozen:
+        if spec_path(folder, "outline.json").read_bytes() != draft.raw:
+            raise ValueError("Frozen outline does not match submitted bytes")
+    else:
+        _write(folder / "outline.json", draft.raw)
+    _, checks = check_outline(draft.raw)
+    target = None
+    try:
+        target = output_path(folder, draft.output_name)
+    except UnsafePath as exc:
+        checks.issue("output_path", str(exc))
+    if not checks.errors:
+        try:
+            build_deck(draft.raw, target, title_offset_pt=draft.title_offset_pt)
+        except Exception as exc:
+            checks.issue("build", f"Rendering failed ({type(exc).__name__})")
+        else:
+            checks = inspect_deck(draft.raw, target)
+    record = dict(attempt=attempt, **checks.report(),
+                  changes=_changes(previous, draft),
+                  spec_sha256=sha256(draft.raw).hexdigest(),
+                  title_offset_pt=draft.title_offset_pt,
+                  path=(target.relative_to(root.resolve()).as_posix()
+                        if target and target.is_file() else None))
+    _write(evidence / "checks.json", json.dumps(
+        record, ensure_ascii=False, indent=2).encode("utf-8"))
+    return record
+
+
 def run(draft: Draft, *, root: Path = ROOT,
         repair: Callable[[Draft, list[dict]], Draft | None] = repair_local) -> dict:
     """Run once and allow at most two repairs. Each report precedes its retry."""
@@ -59,30 +92,7 @@ def run(draft: Draft, *, root: Path = ROOT,
     history = []
     previous = None
     for attempt in range(MAX_CORRECTIONS + 1):
-        folder = directory(outputs, str(attempt))
-        evidence = directory(reports, str(attempt))
-        _write(folder / "outline.json", draft.raw)
-        _, checks = check_outline(draft.raw)
-        target = None
-        try:
-            target = output_path(folder, draft.output_name)
-        except UnsafePath as exc:
-            checks.issue("output_path", str(exc))
-        if not checks.errors:
-            try:
-                build_deck(draft.raw, target, title_offset_pt=draft.title_offset_pt)
-            except Exception as exc:
-                checks.issue("build", f"Rendering failed ({type(exc).__name__})")
-            else:
-                checks = inspect_deck(draft.raw, target)
-        record = dict(attempt=attempt, **checks.report(),
-                      changes=_changes(previous, draft),
-                      spec_sha256=sha256(draft.raw).hexdigest(),
-                      title_offset_pt=draft.title_offset_pt,
-                      path=(target.relative_to(root.resolve()).as_posix()
-                            if target and target.is_file() else None))
-        _write(evidence / "checks.json", json.dumps(
-            record, ensure_ascii=False, indent=2).encode("utf-8"))
+        record = evaluate_attempt(root, outputs, reports, attempt, draft, previous)
         history.append(record)
         if record["passed"]:
             status = "passed"
@@ -90,7 +100,7 @@ def run(draft: Draft, *, root: Path = ROOT,
         if attempt == MAX_CORRECTIONS:
             status = "exhausted"
             break
-        revised = repair(draft, [e.copy() for e in checks.errors])
+        revised = repair(draft, [e.copy() for e in record["errors"]])
         if revised is None:
             status = "unresolved"
             break

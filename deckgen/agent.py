@@ -13,17 +13,19 @@ from .catalog import ROOT
 from .course import CourseModel, prerequisites, question
 
 
-def skill_agent(model, workspace, tools, prompt):
+def skill_agent(model, workspace, tools, prompt, *, read_only=False, middleware=()):
     """Expose only the supplied tools, task planning and limited file access."""
     register_harness_profile(model.model_name, HarnessProfile(
         general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False),
         excluded_tools=frozenset({"execute", "task"})))
     backend = FilesystemBackend(root_dir=str(workspace), virtual_mode=True)
-    files = FilesystemMiddleware(backend=backend, tools=["read_file", "write_file"])
+    allowed = ["read_file"] if read_only else ["read_file", "write_file"]
+    files = FilesystemMiddleware(backend=backend, tools=allowed)
     return create_deep_agent(
         model=model, tools=tools, system_prompt=prompt, backend=backend,
-        skills=["/skills/"], middleware=[files, TodoListMiddleware()],
-        permissions=[FilesystemPermission(operations=["write"], paths=["/skills/**"],
+        skills=["/skills/"], middleware=[files, TodoListMiddleware(), *middleware],
+        permissions=[FilesystemPermission(operations=["write"],
+                                          paths=["/**" if read_only else "/skills/**"],
                                           mode="deny")])
 
 

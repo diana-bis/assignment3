@@ -1,0 +1,20 @@
+{
+  "attempt": 0,
+  "errors": [
+    {
+      "rule": "outline",
+      "detail": "s5: catalog mismatch",
+      "slide": null,
+      "shape": null
+    }
+  ],
+  "warnings": [],
+  "slide_count": 0,
+  "passed": false,
+  "changes": [
+    "Initial build"
+  ],
+  "spec_sha256": "8587b4b1a78c1a2e8ae692fb2f9811d3773b4d8d6afdce87a30a1312bd26b769",
+  "title_offset_pt": 0,
+  "path": null
+}
