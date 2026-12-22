@@ -1,14 +1,15 @@
 """Offline rendering and semantic round-trip checks. No model imports."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 from zipfile import ZipFile
 
 from pptx import Presentation
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 from pydantic import Field
 
 from .catalog import Record
 from .layouts import H, W, add_slide
+from .paths import UnsafePath, directory, output_path
 from .schema import SlideSpec, load_inputs, validate_outline
 
 
@@ -45,21 +46,37 @@ def verify(path, specs, expected):
     return len(reopened.slides)
 
 
-def build_deck(raw: bytes | str, destination: Path, *, preview=False) -> dict:
+def build_deck(raw: bytes | str, destination: Path, *, preview=False,
+               title_offset_pt: int = 0) -> dict:
     """Build from JSON with a trusted caller-selected destination, saved once."""
     deck = (Preview.model_validate_json(raw) if preview
             else validate_outline(raw, *load_inputs()))
     destination = Path(destination)
-    if destination.suffix.lower() != ".pptx":
-        raise ValueError("Expected a .pptx destination")
+    # Unlike external filenames, local host destinations can include a trusted
+    # directory. Reject traversal and redirected components before any write.
+    win = PureWindowsPath(destination)
+    if (".." in win.parts or win.drive.startswith("\\")
+            or (win.drive and not win.root) or (win.root and not win.drive and not destination.is_absolute())):
+        raise UnsafePath("Unsafe local destination")
+    base = destination.parent
+    while not base.exists() and base != base.parent:
+        base = base.parent
+    if base.is_symlink() or base.is_junction():
+        raise UnsafePath("Redirected local directory")
+    parent = directory(base, *destination.parent.relative_to(base).parts)
+    if destination.exists():
+        raise FileExistsError(destination)
+    output_path(parent, destination.name)
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(W), Inches(H)
     prs.core_properties.title = deck.slides[0].title
     snapshots = []
     for i, spec in enumerate(deck.slides, 1):
         slide = add_slide(prs, spec, i, deck.slides)
+        if i == 1 and title_offset_pt:
+            title = next(shape for shape in slide.shapes if shape.name == "title")
+            title.left += Pt(title_offset_pt)
         snapshots.append(list(visible(slide)))
-    destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("xb") as stream:
         prs.save(stream)
     count = verify(destination, deck.slides, snapshots)

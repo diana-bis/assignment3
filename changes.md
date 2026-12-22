@@ -1,5 +1,19 @@
 # Assignment 3 change log
 
+## Phase 3 • 2026-12-22
+
+- Appended four English notebook cells after the original eleven. Run the notebook in order or call `deckgen.demos.demonstrate()` from the project environment. Run the tests with `python -m pytest -q`.
+- Added independent saved-package inspection, per-slide diagnostics and separate review warnings for density, long lines and note length. Font, alignment and layout checks follow the Phase 2 templates. Rendered review is still needed to detect clipping.
+- Use `workflow.run_from_file(run_dir, relative_spec, output_name)` for external filenames. The host controls the run directory, output root and repair policy. Keep the low-level builder and CLI for trusted local paths. The builder also rejects traversal directly.
+- Attempt 0 is the initial build. Attempts 1 and 2 are the only permitted repairs. Each attempt freezes its JSON and any generated deck under outputs/<run_id>/<attempt>. The corresponding reports directory retains checks.json and the run summary. Never publish a failed attempt.
+- The graph demonstration deliberately changes the level tags of three slides in the test fixture. Only this exercise uses the known-good fixture to restore the affected coverage. The other cases replace an unsafe filename and reset a title offset. The controller does not invoke a model or execute outline code.
+
+| Exercise | Original defect | Evidence |
+|---|---|---|
+| Missing level | No graph coverage in a 22-slide outline | [Report](reports/62635ce3adb547408aa9d40544b7fe20/summary.json) |
+| Path traversal | ../outside.pptx rejected before rendering | [Report](reports/7ec09c8a3ea44c84a4f8235d2888ef9c/summary.json) |
+| Outside slide | First title shifted 100 pt to the right | [Report](reports/5456efc240dd4ea1a47740f5760e340f/summary.json) |
+
 ## Phase 2 • 2026-12-22
 
 - Run the offline cells in assignment_03.ipynb from the project root or use `python -m deckgen.local --spec tests/fixtures/outline.json`. For the small layout preview use `python -m deckgen.local --spec tests/fixtures/sample.json --preview`. An explicit --output must point to a fresh PPTX path.

@@ -1,0 +1,41 @@
+{
+  "run_id": "62635ce3adb547408aa9d40544b7fe20",
+  "status": "passed",
+  "corrections": 1,
+  "attempts": [
+    {
+      "attempt": 0,
+      "errors": [
+        {
+          "rule": "outline",
+          "detail": "outline: Value error, graph: missing ['application', 'code', 'mechanism']",
+          "slide": null,
+          "shape": null
+        }
+      ],
+      "warnings": [],
+      "slide_count": 0,
+      "passed": false,
+      "changes": [
+        "Initial build"
+      ],
+      "spec_sha256": "ca6b7e04bb3201844f6fbb58d0a744932af4e7f3e588d715db54279a43594483",
+      "title_offset_pt": 0,
+      "path": null
+    },
+    {
+      "attempt": 1,
+      "errors": [],
+      "warnings": [],
+      "slide_count": 22,
+      "passed": true,
+      "changes": [
+        "Revised outline (see frozen specifications)"
+      ],
+      "spec_sha256": "61cf5c9f6f54876118054f2668110fcf03184d80705fde01d2c6d4ef096f814c",
+      "title_offset_pt": 0,
+      "path": "outputs/62635ce3adb547408aa9d40544b7fe20/1/presentation.pptx"
+    }
+  ],
+  "remaining": []
+}

@@ -1,0 +1,20 @@
+{
+  "attempt": 0,
+  "errors": [
+    {
+      "rule": "outline",
+      "detail": "outline: Value error, graph: missing ['application', 'code', 'mechanism']",
+      "slide": null,
+      "shape": null
+    }
+  ],
+  "warnings": [],
+  "slide_count": 0,
+  "passed": false,
+  "changes": [
+    "Initial build"
+  ],
+  "spec_sha256": "ca6b7e04bb3201844f6fbb58d0a744932af4e7f3e588d715db54279a43594483",
+  "title_offset_pt": 0,
+  "path": null
+}

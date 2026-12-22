@@ -1,0 +1,13 @@
+{
+  "attempt": 1,
+  "errors": [],
+  "warnings": [],
+  "slide_count": 22,
+  "passed": true,
+  "changes": [
+    "Revised outline (see frozen specifications)"
+  ],
+  "spec_sha256": "61cf5c9f6f54876118054f2668110fcf03184d80705fde01d2c6d4ef096f814c",
+  "title_offset_pt": 0,
+  "path": "outputs/62635ce3adb547408aa9d40544b7fe20/1/presentation.pptx"
+}

@@ -1,0 +1,41 @@
+{
+  "run_id": "7ec09c8a3ea44c84a4f8235d2888ef9c",
+  "status": "passed",
+  "corrections": 1,
+  "attempts": [
+    {
+      "attempt": 0,
+      "errors": [
+        {
+          "rule": "output_path",
+          "detail": "Invalid or reserved filename",
+          "slide": null,
+          "shape": null
+        }
+      ],
+      "warnings": [],
+      "slide_count": 0,
+      "passed": false,
+      "changes": [
+        "Initial build"
+      ],
+      "spec_sha256": "61cf5c9f6f54876118054f2668110fcf03184d80705fde01d2c6d4ef096f814c",
+      "title_offset_pt": 0,
+      "path": null
+    },
+    {
+      "attempt": 1,
+      "errors": [],
+      "warnings": [],
+      "slide_count": 22,
+      "passed": true,
+      "changes": [
+        "Replaced invalid output name"
+      ],
+      "spec_sha256": "61cf5c9f6f54876118054f2668110fcf03184d80705fde01d2c6d4ef096f814c",
+      "title_offset_pt": 0,
+      "path": "outputs/7ec09c8a3ea44c84a4f8235d2888ef9c/1/presentation.pptx"
+    }
+  ],
+  "remaining": []
+}
