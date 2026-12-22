@@ -16,7 +16,7 @@ from pptx import Presentation
 from .agent import skill_agent
 from .catalog import DATA, ROOT
 from .deck_model import DeckScript, READS, SKILL, RequestLimit
-from .paths import directory, spec_path
+from .paths import development_dir, directory, spec_path
 from .schema import LEVELS
 from .validate import check_outline, inspect_deck
 from .workflow import Draft, MAX_CORRECTIONS, evaluate_attempt
@@ -55,8 +55,8 @@ class PresentationRun:
             raise ValueError("Request budget must be 1-10")
         self.root = Path(root).resolve(strict=True)
         self.run_id = uuid4().hex
-        self.outputs = directory(self.root, "outputs", self.run_id)
-        self.reports = directory(self.root, "reports", self.run_id)
+        self.outputs = development_dir(self.root, "outputs", self.run_id)
+        self.reports = development_dir(self.root, "reports", self.run_id)
         self.model = DeckScript(scenario=scenario, budget=budget, events=[])
         self.events = self.model.events
         self.history = []

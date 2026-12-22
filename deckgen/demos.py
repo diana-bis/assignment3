@@ -23,7 +23,7 @@ def demonstrate(root: Path = ROOT) -> dict:
     missing = run(Draft(json.dumps(data, ensure_ascii=False).encode("utf-8")),
                   root=root, repair=restore_graph)
     unsafe = run(Draft(raw, "../outside.pptx"), root=root)
-    if (root / "outputs" / unsafe["run_id"] / "outside.pptx").exists():
+    if (root / "outputs" / "development" / unsafe["run_id"] / "outside.pptx").exists():
         raise RuntimeError("Unexpected write outside the attempt folder")
     layout = run(Draft(raw, title_offset_pt=100), root=root)
     return {"missing_level": missing, "invalid_path": unsafe, "outside_shape": layout}

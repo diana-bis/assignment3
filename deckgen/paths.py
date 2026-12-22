@@ -34,6 +34,13 @@ def directory(root: Path, *names: str) -> Path:
     return parent
 
 
+def development_dir(root: Path, section: str, *names: str) -> Path:
+    """Keep automatic runs separate from approved evidence and final exports."""
+    if section not in {"outputs", "reports"}:
+        raise UnsafePath("Expected outputs or reports")
+    return directory(root, section, "development", *names)
+
+
 def output_path(folder: Path, name: str) -> Path:
     target = _child(folder, name)
     if target.suffix.lower() != ".pptx" or target.exists():

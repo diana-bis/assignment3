@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from .builder import build_deck
 from .catalog import ROOT
-from .paths import UnsafePath, directory, output_path, spec_path
+from .paths import UnsafePath, development_dir, directory, output_path, spec_path
 from .validate import check_outline, inspect_deck
 
 MAX_CORRECTIONS = 2
@@ -87,8 +87,8 @@ def run(draft: Draft, *, root: Path = ROOT,
         repair: Callable[[Draft, list[dict]], Draft | None] = repair_local) -> dict:
     """Run once and allow at most two repairs. Each report precedes its retry."""
     run_id = uuid4().hex
-    outputs = directory(root, "outputs", run_id)
-    reports = directory(root, "reports", run_id)
+    outputs = development_dir(root, "outputs", run_id)
+    reports = development_dir(root, "reports", run_id)
     history = []
     previous = None
     for attempt in range(MAX_CORRECTIONS + 1):

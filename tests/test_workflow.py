@@ -20,8 +20,10 @@ def test_three_demonstrations(tmp_path):
         assert not first["passed"] and last["passed"] and last["slide_count"] == 22
         assert first["errors"][0]["rule"] == rule
         assert last["changes"] != first["changes"]
-        output = tmp_path / "outputs" / result["run_id"]
-        reports = tmp_path / "reports" / result["run_id"]
+        output = tmp_path / "outputs" / "development" / result["run_id"]
+        reports = tmp_path / "reports" / "development" / result["run_id"]
+        assert not (tmp_path / "outputs" / result["run_id"]).exists()
+        assert not (tmp_path / "reports" / result["run_id"]).exists()
         assert json.loads((reports / "0/checks.json").read_bytes()) == first
         assert json.loads((reports / "1/checks.json").read_bytes()) == last
         assert json.loads((reports / "summary.json").read_bytes()) == result
@@ -73,3 +75,19 @@ def test_clean_run(tmp_path):
     result = run_from_file(FIX, "outline.json", "deck.pptx", root=tmp_path)
     assert result["status"] == "passed" and result["corrections"] == 0
     assert result["attempts"][0]["path"].endswith("/deck.pptx")
+
+
+def test_default_cli_output_preserves_final(tmp_path, monkeypatch, capsys):
+    from deckgen import local
+
+    final = tmp_path / "outputs" / "final" / "presentation.pptx"
+    final.parent.mkdir(parents=True)
+    final.write_bytes(b"approved")
+    monkeypatch.setattr(local, "ROOT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["deckgen.local", "--spec", str(FIX / "sample.json"),
+                                     "--preview"])
+    local.main()
+    result = json.loads(capsys.readouterr().out)
+    files = list((tmp_path / "outputs" / "development").glob("*/presentation.pptx"))
+    assert len(files) == 1 and str(files[0]) == result["path"]
+    assert final.read_bytes() == b"approved"

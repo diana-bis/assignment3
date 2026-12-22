@@ -59,7 +59,10 @@ def test_clean_and_repaired_match(tmp_path):
         with pytest.raises(ProtocolError):
             job.execute()
     assert hashes[0] == hashes[1]
-    assert len(list((tmp_path / "outputs").iterdir())) == 2
+    for section in ("outputs", "reports"):
+        development = tmp_path / section / "development"
+        assert list((tmp_path / section).iterdir()) == [development]
+        assert len(list(development.iterdir())) == 2
 
 
 def test_persistent_content_error(tmp_path):
