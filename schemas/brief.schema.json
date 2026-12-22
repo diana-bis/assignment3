@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "audience": {
+      "pattern": "[א-ת]",
+      "title": "Audience",
+      "type": "string"
+    },
+    "goals": {
+      "items": {
+        "pattern": "[א-ת]",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Goals",
+      "type": "array"
+    },
+    "scenario": {
+      "pattern": "[א-ת]",
+      "title": "Scenario",
+      "type": "string"
+    },
+    "question": {
+      "pattern": "[א-ת]",
+      "title": "Question",
+      "type": "string"
+    },
+    "course_id": {
+      "pattern": "^[A-Z]{2,5}[0-9]{3}$",
+      "title": "Course Id",
+      "type": "string"
+    },
+    "language": {
+      "const": "he",
+      "title": "Language",
+      "type": "string"
+    },
+    "slide_count": {
+      "maximum": 24,
+      "minimum": 20,
+      "title": "Slide Count",
+      "type": "integer"
+    },
+    "allowed_source_ids": {
+      "items": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Allowed Source Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "audience",
+    "goals",
+    "scenario",
+    "question",
+    "course_id",
+    "language",
+    "slide_count",
+    "allowed_source_ids"
+  ],
+  "title": "Brief",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

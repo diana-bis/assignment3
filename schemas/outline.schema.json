@@ -1,0 +1,396 @@
+{
+  "$defs": {
+    "Application": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "pattern": "[א-ת]",
+          "title": "Title",
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "pattern": "[א-ת]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Content",
+          "type": "array"
+        },
+        "notes": {
+          "pattern": "[א-ת]",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "type": {
+          "const": "application",
+          "title": "Type",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "blocks",
+            "graph",
+            "agent",
+            "deep"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "limitation": {
+          "pattern": "[א-ת]",
+          "title": "Limitation",
+          "type": "string"
+        },
+        "use_case": {
+          "pattern": "[א-ת]",
+          "title": "Use Case",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "notes",
+        "source_ids",
+        "type",
+        "level",
+        "limitation",
+        "use_case"
+      ],
+      "title": "Application",
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "pattern": "[א-ת]",
+          "title": "Title",
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "pattern": "[א-ת]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Content",
+          "type": "array"
+        },
+        "notes": {
+          "pattern": "[א-ת]",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "type": {
+          "const": "code",
+          "title": "Type",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "blocks",
+            "graph",
+            "agent",
+            "deep"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "input": {
+          "pattern": "^[A-Z]{2,5}[0-9]{3}$",
+          "title": "Input",
+          "type": "string"
+        },
+        "expected_output": {
+          "items": {
+            "pattern": "^[A-Z]{2,5}[0-9]{3}$",
+            "type": "string"
+          },
+          "title": "Expected Output",
+          "type": "array"
+        },
+        "output_kind": {
+          "enum": [
+            "measured",
+            "illustrative"
+          ],
+          "title": "Output Kind",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "adapted",
+            "new"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "notes",
+        "source_ids",
+        "type",
+        "level",
+        "code",
+        "dependencies",
+        "input",
+        "expected_output",
+        "output_kind",
+        "provenance"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "General": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "pattern": "[א-ת]",
+          "title": "Title",
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "pattern": "[א-ת]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Content",
+          "type": "array"
+        },
+        "notes": {
+          "pattern": "[א-ת]",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "explanation",
+            "diagram",
+            "table",
+            "divider"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "topic": {
+          "enum": [
+            "title",
+            "objectives",
+            "architecture",
+            "comparison",
+            "choice",
+            "skill",
+            "process",
+            "checks",
+            "summary",
+            "references"
+          ],
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "notes",
+        "source_ids",
+        "type",
+        "topic"
+      ],
+      "title": "General",
+      "type": "object"
+    },
+    "Mechanism": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "pattern": "[א-ת]",
+          "title": "Title",
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "pattern": "[א-ת]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Content",
+          "type": "array"
+        },
+        "notes": {
+          "pattern": "[א-ת]",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "type": {
+          "const": "mechanism",
+          "title": "Type",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "blocks",
+            "graph",
+            "agent",
+            "deep"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "api": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Api",
+          "type": "array"
+        },
+        "transition": {
+          "pattern": "[א-ת]",
+          "title": "Transition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "notes",
+        "source_ids",
+        "type",
+        "level",
+        "api",
+        "transition"
+      ],
+      "title": "Mechanism",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slides": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "application": "#/$defs/Application",
+            "code": "#/$defs/Example",
+            "diagram": "#/$defs/General",
+            "divider": "#/$defs/General",
+            "explanation": "#/$defs/General",
+            "mechanism": "#/$defs/Mechanism",
+            "table": "#/$defs/General"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/General"
+          },
+          {
+            "$ref": "#/$defs/Mechanism"
+          },
+          {
+            "$ref": "#/$defs/Example"
+          },
+          {
+            "$ref": "#/$defs/Application"
+          }
+        ]
+      },
+      "maxItems": 24,
+      "minItems": 20,
+      "title": "Slides",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "slides"
+  ],
+  "title": "Outline",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,92 @@
+{
+  "sources": [
+    {
+      "id": "lab1",
+      "title": "Lab 1 — Building blocks",
+      "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/1_lab1.ipynb",
+      "type": "course_lab",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "lab2",
+      "title": "Lab 2 — State and routing in LangGraph",
+      "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/2_lab2.ipynb",
+      "type": "course_lab",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "lab3",
+      "title": "Lab 3 — Agents and middleware",
+      "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/3_lab3.ipynb",
+      "type": "course_lab",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "lab4",
+      "title": "Lab 4 — Deep Agents and Skills",
+      "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/4_lab4.ipynb",
+      "type": "course_lab",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "graph",
+      "title": "Graph API overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "agents",
+      "title": "LangChain agents",
+      "url": "https://docs.langchain.com/oss/python/langchain/agents",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "skills",
+      "title": "Deep Agents skills",
+      "url": "https://docs.langchain.com/oss/python/deepagents/skills",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "backends",
+      "title": "Deep Agents backends",
+      "url": "https://docs.langchain.com/oss/python/deepagents/backends",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "tools",
+      "title": "LangChain tools",
+      "url": "https://docs.langchain.com/oss/python/langchain/tools",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "deepagents",
+      "title": "Deep Agents overview",
+      "url": "https://docs.langchain.com/oss/python/deepagents/overview",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    },
+    {
+      "id": "pptx",
+      "title": "python-pptx documentation",
+      "url": "https://python-pptx.readthedocs.io/en/latest/",
+      "type": "official_docs",
+      "checked_on": "2026-12-22",
+      "provenance": "original"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "Course": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z]{2,5}[0-9]{3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "[א-ת]",
+          "title": "Name",
+          "type": "string"
+        },
+        "credits": {
+          "exclusiveMinimum": 0,
+          "title": "Credits",
+          "type": "integer"
+        },
+        "prerequisites": {
+          "items": {
+            "pattern": "^[A-Z]{2,5}[0-9]{3}$",
+            "type": "string"
+          },
+          "title": "Prerequisites",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "credits",
+        "prerequisites"
+      ],
+      "title": "Course",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "courses": {
+      "items": {
+        "$ref": "#/$defs/Course"
+      },
+      "minItems": 1,
+      "title": "Courses",
+      "type": "array"
+    }
+  },
+  "required": [
+    "courses"
+  ],
+  "title": "Catalog",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

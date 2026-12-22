@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "slides": [
+    {
+      "id": "s3",
+      "title": "ארכיטקטורת העוזר",
+      "content": [
+        "שאילתה ← כלי מקומי ← קטלוג ← תשובה"
+      ],
+      "notes": "שאילתה ← כלי מקומי ← קטלוג ← תשובה בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "source_ids": [
+        "lab4"
+      ],
+      "topic": "architecture",
+      "type": "diagram"
+    },
+    {
+      "id": "s5",
+      "title": "הדמיה מקומית של אבני בניין",
+      "content": [
+        "נדגים רק את עיבוד הנתונים המקומי."
+      ],
+      "notes": "נדגים רק את עיבוד הנתונים המקומי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "source_ids": [
+        "lab1"
+      ],
+      "type": "code",
+      "level": "blocks",
+      "code": "from deckgen.catalog import load_catalog\n\n\ndef run(course_id):\n    lookup = load_catalog().lookup\n    result = lookup(course_id)\n    return result",
+      "dependencies": [],
+      "input": "CS201",
+      "expected_output": [
+        "CS101",
+        "MA101"
+      ],
+      "output_kind": "measured",
+      "provenance": "new"
+    },
+    {
+      "id": "s16",
+      "title": "טבלת השוואה",
+      "content": [
+        "גרף מגדיר ניתוב מפורש וסוכן בוחר פעולה בזמן ריצה."
+      ],
+      "notes": "גרף מגדיר ניתוב מפורש וסוכן בוחר פעולה בזמן ריצה. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
+      "source_ids": [
+        "lab4"
+      ],
+      "topic": "comparison",
+      "type": "table"
+    }
+  ]
+}
