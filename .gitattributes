@@ -1,0 +1,2 @@
+# Keep archived outline bytes consistent with the SHA-256 values in validation reports.
+outputs/**/outline.json text eol=lf

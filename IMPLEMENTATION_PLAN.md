@@ -16,7 +16,7 @@ The notebook demonstrates three separate configurations in sequence. The researc
 | SKILL.md | YAML name and description for discovery, full instructions read on demand | fleet-slide requires one slide, three points, a winner and runner-up. Write a separate teaching Skill. |
 | slide_kit.py | Widescreen geometry, blank layouts, named palette, shape and text helper patterns with attribution | build_slide creates and saves a new Presentation each call. Reusing a filename overwrites it. It slices points to three, assumes a logo under sandbox, and lacks notes, RTL and verification. |
 
-Observed on main in the assignment3 Git root. The three originals are at root. The expected sandbox tree is absent. assignment_03.ipynb is an untracked zero-byte placeholder. .env.example has an existing modification. Preserve both until their respective phases. Git ignores .env and .venv. Keep outputs/ and reports/ out of .gitignore. Select release files explicitly. The existing outputs/local_test.pptx is a smoke test.
+Observed on main in the assignment3 Git root. The three originals are at root. The expected sandbox tree is absent. assignment_03.ipynb is an untracked zero-byte placeholder. .env.example has an existing modification. Preserve both until their respective phases. Git ignores .env and .venv. Keep outputs/ and reports/ out of .gitignore. Select release files explicitly. The initial installation smoke test created outputs/local_test.pptx. This disposable file is not an input or a submission requirement.
 
 ## Proposed layout
 

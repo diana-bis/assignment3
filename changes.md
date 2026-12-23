@@ -20,7 +20,7 @@
 - Appended four English notebook cells after the original eleven. Run the notebook in order or call `deckgen.demos.demonstrate()` from the project environment. Run the tests with `python -m pytest -q`.
 - Added independent saved-package inspection, per-slide diagnostics and separate review warnings for density, long lines and note length. Font, alignment and layout checks follow the Phase 2 templates. Rendered review is still needed to detect clipping.
 - Use `workflow.run_from_file(run_dir, relative_spec, output_name)` for external filenames. The host controls the run directory, output root and repair policy. Keep the low-level builder and CLI for trusted local paths. The builder also rejects traversal directly.
-- Attempt 0 is the initial build. Attempts 1 and 2 are the only permitted repairs. Each attempt freezes its JSON and any generated deck under outputs/<run_id>/<attempt>. The corresponding reports directory retains checks.json and the run summary. Never publish a failed attempt.
+- Attempt 0 is the initial build. Attempts 1 and 2 are the only permitted repairs. Each attempt freezes its JSON and any generated deck under outputs/<run_id>/<attempt> for archived runs. Run All now writes to outputs/development/<run_id>/<attempt> and reports/development/<run_id> with fresh IDs. The corresponding reports directory retains checks.json and the run summary. Never publish a failed attempt.
 - The graph demonstration deliberately changes the level tags of three slides in the test fixture. Only this exercise uses the known-good fixture to restore the affected coverage. The other cases replace an unsafe filename and reset a title offset. The controller does not invoke a model or execute outline code.
 
 | Exercise | Original defect | Evidence |
