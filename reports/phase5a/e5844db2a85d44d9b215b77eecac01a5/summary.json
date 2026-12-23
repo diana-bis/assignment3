@@ -1,0 +1,27 @@
+{
+  "mode": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "events": [
+    {
+      "event": "request",
+      "number": 1,
+      "status": "success",
+      "retry": false,
+      "http_status": 200,
+      "modelVersion": "gemini-3.5-flash-lite",
+      "responseId": "1Jcra8yQG9ytvdIP0q76uAE",
+      "usage": {
+        "promptTokenCount": 104,
+        "candidatesTokenCount": 336,
+        "totalTokenCount": 440
+      }
+    }
+  ],
+  "schema_validation": "failed",
+  "evidence": "reports/development/gemini/e5844db2a85d44d9b215b77eecac01a5",
+  "status": "invalid_response",
+  "requests": 1,
+  "retries": 0,
+  "successful": 1,
+  "failed": 0
+}

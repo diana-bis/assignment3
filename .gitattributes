@@ -1,2 +1,4 @@
 # Keep archived outline bytes consistent with the SHA-256 values in validation reports.
 outputs/**/outline.json text eol=lf
+# Preserve the original line endings of the captured Gemini evidence.
+reports/phase5a/** -text whitespace=cr-at-eol

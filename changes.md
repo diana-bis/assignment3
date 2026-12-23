@@ -1,5 +1,18 @@
 # Assignment 3 change log
 
+## Phase 5A - Real Gemini structured generation
+
+The optional notebook pilot uses LangChain and Gemini 3.5 Flash-Lite. Each manual test sends at most one request. Run All skips the live pilot. The saved successful output came from a manual run. The two-slide preview uses the existing slide contract and leaves full-deck requirements unchanged.
+
+| HTTP 200 attempt | Requests | Retries | Input / output / total tokens | Evidence |
+| --- | --- | --- | --- | --- |
+| Rejected by Pydantic | 1 | 0 | 104 / 336 / 440 | [Response](reports/phase5a/e5844db2a85d44d9b215b77eecac01a5/response.txt) and [report](reports/phase5a/e5844db2a85d44d9b215b77eecac01a5/summary.json) |
+| Passed schema and content checks | 1 | 0 | 193 / 307 / 500 | [Response](reports/phase5a/4591e4b1f4bc442bbddcd842180aff3d/response.txt) and [report](reports/phase5a/4591e4b1f4bc442bbddcd842180aff3d/summary.json) |
+
+The first response used bare course IDs in slide 2, bullets 2 and 3. Each bullet must contain Hebrew. The revised prompt gives a valid mixed-language example. The later manual run passed with the original validation rule. These were separate generations. Two other requests returned HTTP 503 with no reported token usage.
+
+The archive preserves the original responses and summaries byte for byte. Paths printed by the notebook and stored in the summaries refer to the original local development runs. Use the links above after cloning. The local preview JSON is derived from the successful response.
+
 ## Phase 4 • 2026-12-22
 
 - Preserved all 32 notebook cells and their outputs. Appended eight cells demonstrating the scripted presentation run. Use Run All for the repair example or run `python -m pytest -q` for the complete offline checks.
