@@ -9,8 +9,28 @@ import pytest
 from deckgen import gemini
 
 
+@pytest.mark.parametrize("name", ["gemini-3.8-flash", "gemini-3.5-flash-lite"])
+def test_selected_pilot_endpoint(name, offline, monkeypatch):
+    config, run = offline
+    config["GEMINI_MODEL"] = name
+    monkeypatch.setattr(gemini, "MODEL", gemini._selected_model())
+    assert gemini.MODEL == name
+    result = run()
+    assert result["requests"] == 1 and result["events"][0]["modelVersion"] == name
+
+
+@pytest.mark.parametrize("name", [None, "", "unapproved"])
+def test_unconfigured_model_is_blocked(name, offline, monkeypatch):
+    config, run = offline
+    config["GEMINI_MODEL"] = name
+    monkeypatch.setattr(gemini, "MODEL", gemini._selected_model())
+    assert gemini.MODEL == "unconfigured"
+    assert run()["status"] == "unverified_model"
+
+
 @pytest.fixture
 def offline(monkeypatch, tmp_path):
+    monkeypatch.setattr(gemini, "MODEL", "gemini-3.8-flash")
     config = {"GOOGLE_API_KEY": "dummy-test-only", "GEMINI_MODEL": gemini.MODEL}
     monkeypatch.setattr(gemini, "dotenv_values", lambda *a, **kw: config)
     monkeypatch.setattr(socket.socket, "connect", lambda *a: pytest.fail("Network disabled"))
@@ -18,6 +38,7 @@ def offline(monkeypatch, tmp_path):
 
     def run(status=200, text="{}", **options):
         def send(client, request):
+            assert request.url.path == f"/v1beta/models/{gemini.MODEL}:generateContent"
             calls.append(request.url.path)
             lib = httpx if isinstance(request, httpx.Request) else httpx2
             if status == "timeout":
@@ -52,6 +73,9 @@ def test_provider_failure(offline, status, expected):
     assert "Retries: 0" in display and "summary.json" in display
     assert ("timed out" if status == "timeout" else f"HTTP {status}") in display
     assert result["schema_validation"] == ("failed" if status == 200 else "not run")
+    if isinstance(status, int) and status != 200:
+        assert result["events"][0]["error"] == {"code": status, "message": "[redacted]"}
+        assert not result["retries"], "The one-request pilot never retries"
 
 
 def test_preflight(offline):

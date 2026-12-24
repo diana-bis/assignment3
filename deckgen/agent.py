@@ -15,7 +15,8 @@ from .course import CourseModel, prerequisites, question
 
 def skill_agent(model, workspace, tools, prompt, *, read_only=False, middleware=()):
     """Expose only the supplied tools, task planning and limited file access."""
-    register_harness_profile(model.model_name, HarnessProfile(
+    model_name = getattr(model, "model_name", None) or model.model
+    register_harness_profile(model_name, HarnessProfile(
         general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False),
         excluded_tools=frozenset({"execute", "task"})))
     backend = FilesystemBackend(root_dir=str(workspace), virtual_mode=True)

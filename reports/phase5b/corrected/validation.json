@@ -1,0 +1,26 @@
+{
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "line_length",
+      "detail": "Review line wrapping",
+      "slide": "s22",
+      "shape": "sources"
+    }
+  ],
+  "slide_count": 22,
+  "original_run": "d385104ab85a4fc19314663fedf7d08a",
+  "original_pptx_sha256": "e361187ae42bee9d599e5e20d9da8468357ce1ddcc640b4f251177b8c13e6186",
+  "original_outline_sha256": "62b2050914d75f4ec6e38c4fff6cc65bfcf8e091c7af215322eb55efacb9b3ba",
+  "original_files_verified": 21,
+  "corrected_sha256": {
+    "outline.json": "c1bbdcbac32383bb9c0cb88b9ad1d5ca098e9812f4fe473d4a02cfb49d24c308",
+    "presentation.pdf": "fb8b83495f9d29644c00d7a4e92b991177574b52be293250776c939287e49c17",
+    "presentation.pptx": "77d514f50a826dcce2f8463047cd5e7b947fd3003a60bb801b3b7d8e30e3621e"
+  },
+  "skill": "passed",
+  "verified_source_targets": 11,
+  "rendered_pages": 22,
+  "offline_tests": 21,
+  "offline_rebuild": "Single builder save, no API keys, .env access or network connections. Equivalent to the PowerPoint PDF source after resolving relationship IDs and normalizing XML."
+}

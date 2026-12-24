@@ -1,5 +1,6 @@
 """Independent inspection of an outline and saved PowerPoint. No builder imports."""
 from dataclasses import asdict, dataclass, field
+import json
 from pathlib import Path
 import re
 from zipfile import ZipFile
@@ -8,6 +9,7 @@ from pptx import Presentation
 from pptx.enum.text import PP_ALIGN
 from pydantic import ValidationError
 
+from .catalog import DATA
 from .schema import (Application, Example, LEVELS, Mechanism, load_inputs,
                      validate_outline)
 
@@ -26,18 +28,100 @@ class Checks:
         return {**asdict(self), "passed": not self.errors}
 
 
+def _problem(checks, sid, field, value, expected, reason, correction):
+    """Keep concise structured feedback in both the tool result and the report."""
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    if len(str(value)) > 300:
+        value = str(value)[:297] + "..."
+    checks.errors.append(dict(rule="outline", slide=sid, shape=None, field=field,
+                              invalid_value=value, expected=expected, detail=reason,
+                              correction=correction))
+
+
+def _outline_errors(raw, exc, inputs, checks):
+    """Collect independent failures even when field errors skip model validators."""
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        data = None
+    slides = data.get("slides") if isinstance(data, dict) else None
+    if not isinstance(slides, list):
+        slides = []
+    brief, _, catalog = inputs
+    previous = []
+    for index, slide in enumerate(slides):
+        if not isinstance(slide, dict):
+            continue
+        sid = slide.get("id") or f"slides[{index}]"
+        sources = slide.get("source_ids")
+        if isinstance(sources, list):
+            for i, source in enumerate(sources):
+                if source not in brief.allowed_source_ids:
+                    _problem(checks, sid, f"source_ids[{i}]", source, brief.allowed_source_ids,
+                             "Unapproved source", "Cite an allowed ID from the brief.")
+        if slide.get("type") != "code":
+            continue
+        deps = slide.get("dependencies")
+        if isinstance(deps, list) and any(dep not in previous for dep in deps):
+            _problem(checks, sid, "dependencies", deps,
+                     f"[] or earlier code slide IDs from {previous}",
+                     "Unknown or forward code dependency. Documentation IDs belong in source_ids.",
+                     "Retain all genuine earlier code references. Remove documentation keys "
+                     "from dependencies and cite them in source_ids when relevant.")
+        for field, expected in (("input", brief.course_id),
+                                ("expected_output", catalog.lookup(brief.course_id))):
+            if field in slide and slide[field] != expected:
+                _problem(checks, sid, field, slide[field], expected,
+                         f"{sid}: catalog mismatch", "Use the direct prerequisites in catalog order.")
+        if isinstance(slide.get("id"), str):
+            previous.append(slide["id"])
+
+    errors = (exc.errors(include_url=False) if isinstance(exc, ValidationError)
+              else [dict(loc=(), msg=str(exc), input=None)])
+    for error in errors:
+        loc, reason = error["loc"], error["msg"]
+        if not loc and checks.errors and any(part in reason for part in (
+                "unknown or forward code dependency", "catalog mismatch", "unapproved source")):
+            continue
+        sid = None
+        if len(loc) > 1 and loc[0] == "slides" and isinstance(loc[1], int):
+            slide = slides[loc[1]]
+            loc = loc[2:]
+            if isinstance(slide, dict):
+                sid = slide.get("id") or f"slides[{error['loc'][1]}]"
+                if loc and loc[0] == slide.get("type"):
+                    loc = loc[1:]
+        field = "".join(f"[{x}]" if isinstance(x, int) else "." + x for x in loc).lstrip(".")
+        hebrew = "[א-ת]" in reason
+        _problem(checks, sid, field or "outline", error.get("input"),
+                 "Text containing at least one Hebrew letter [א-ת]" if hebrew else reason,
+                 reason, "Add a Hebrew explanation while retaining English names and IDs."
+                 if hebrew else "Follow outline.schema.json and the brief for this field.")
+
+
+def check_skill(outline, checks):
+    """Enforce reviewed examples and teaching requirements before live rendering."""
+    for sid in outline.note_warnings():
+        checks.issue("skill_notes", "Use 20-60 words in speaker notes", sid)
+    api = dict(zip(LEVELS, ("ChatOpenAI", "StateGraph", "create_agent", "create_deep_agent")))
+    for slide in outline.slides:
+        if slide.type == "code":
+            expected = (DATA / "examples" / f"{slide.level}.py").read_text(encoding="utf-8")
+            if slide.code.strip() != expected.strip():
+                checks.issue("skill_code", f"Copy the reviewed {slide.level} example verbatim", slide.id)
+        if slide.type == "mechanism" and api[slide.level] not in slide.api:
+            checks.issue("skill_api", f"Include {api[slide.level]} in api", slide.id)
+
+
 def check_outline(raw):
     """Use the Phase 1 contract, then check additional layout prerequisites."""
     checks = Checks()
+    inputs = load_inputs()
     try:
-        outline = validate_outline(raw, *load_inputs())
-    except ValidationError as exc:
-        for err in exc.errors(include_input=False, include_url=False):
-            loc = ".".join(map(str, err["loc"])) or "outline"
-            checks.issue("outline", f"{loc}: {err['msg']}")
-        return None, checks
+        outline = validate_outline(raw, *inputs)
     except ValueError as exc:
-        checks.issue("outline", str(exc))
+        _outline_errors(raw, exc, inputs, checks)
         return None, checks
     for sid in outline.note_warnings():
         checks.issue("notes_length", "Review notes outside 20-60 words", sid, warning=True)

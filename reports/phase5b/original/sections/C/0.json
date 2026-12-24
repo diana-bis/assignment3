@@ -1,0 +1,1 @@
+{"version": 0, "sha256": "6e0ce2bb7eb44f1d234b689a7421ffc2c6710a1e6107f80af66399f862af9013", "errors": [{"section": "C", "slide": "s22", "field": "notes", "detail": "Use 20-60 words", "invalid_value": "רשימת המקורות מספקת את הקישורים והתיעוד הרשמי של LangChain, LangGraph ו-Deep Agents, לצד מעבדות הקורס המשמשות בסיס לפיתוח המערכת."}]}

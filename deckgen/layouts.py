@@ -80,19 +80,22 @@ def diagram(slide, spec):
     if not all(labels) or len(labels) > 5:
         raise ValueError("Diagram expects one to five labelled nodes")
     step = 12.8 / len(labels)
+    dense = max(map(len, labels)) > 30
+    height = 3.4 if dense else 2.33
+    inset = .09 if dense else .14
     for i, label in enumerate(labels):
         x = W - .55 - step * (i + 1) + .56
-        block(slide, x, 2.63, step - .56, 2.33, NAVY if not i else WHITE)
+        block(slide, x, 2.63, step - .56, height, NAVY if not i else WHITE)
         block(slide, x, 2.63, step - .56, .07, TEAL if i else MINT)
         box(slide, "step", x+.19, 2.87, 1, .4, f"{i+1:02}", 20,
             rtl=False, color=TEAL if i else MINT, bold=True)
-        box(slide, f"node-{i}", x+.14, 3.35, step-.84, 1.26, label, 23,
+        box(slide, f"node-{i}", x+inset, 3.35, step-.56-2*inset, height-1.07, label, 23,
             bold=True, color=NAVY if i else WHITE)
         if i:
-            block(slide, x+step-.49, 3.62, .42, .3, TEAL, MSO_SHAPE.LEFT_ARROW)
+            block(slide, x+step-.49, 2.48+height/2, .42, .3, TEAL, MSO_SHAPE.LEFT_ARROW)
 
 
-def comparison(slide, specs):
+def comparison(slide, specs, offset=0):
     # Use the deck's own level details when available. The small preview has
     # no mechanism/application slides, so it displays just the API index.
     apis = {s.level: s.api[0] for s in specs if isinstance(s, Mechanism)}
@@ -104,36 +107,64 @@ def comparison(slide, specs):
     if not uses:
         rows = [row[1:] for row in rows]
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(.56),
-                                   Inches(2.55), Inches(12.21), Inches(3.72))
+                                   Inches(2.55+offset), Inches(12.21), Inches(3.72-offset))
     shape.name = "comparison"
+    if uses and offset:
+        for column, width in zip(shape.table.columns, (6.1, 3.45, 2.66)):
+            column.width = Inches(width)
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
             cell = shape.table.cell(r, c)
             fill(cell, NAVY if not r else (WHITE if r % 2 else PALE))
             api = c == len(row)-2
-            write(cell.text_frame, value, 18, WHITE if not r else NAVY,
+            write(cell.text_frame, value, 16 if offset else 18, WHITE if not r else NAVY,
                   bold=not r or c == len(row)-1, rtl=not api, mono=api and bool(r))
             cell.margin_left = cell.margin_right = Inches(.2)
 
 
-def example(slide, spec):
-    block(slide, .56, 2.43, 8.68, 4.04, NAVY)
-    block(slide, .56, 2.43, .07, 4.04, TEAL)
-    box(slide, "code", .8, 2.53, 8.32, 3.84, spec.code, 16,
+def example(slide, spec, offset=0, code_size=16):
+    top = 2.43 + offset
+    height = 4.04 - offset + (.15 if offset else 0)
+    block(slide, .56, top, 8.68, height, NAVY)
+    block(slide, .56, top, .07, height, TEAL)
+    box(slide, "code", .8, top+.1, 8.32, height-.2, spec.code, code_size,
         rtl=False, mono=True, color=WHITE)
-    block(slide, 9.47, 2.43, 3.3, 4.04, PALE)
+    block(slide, 9.47, top, 3.3, height, PALE)
     for i, (label, value) in enumerate([
         ("קלט", spec.input),
         ("פלט שנמדד" if spec.output_kind == "measured" else "פלט להמחשה",
          ", ".join(spec.expected_output) or "[]")
     ]):
-        y = 2.82 + i*1.78
+        y = top+.39 + i*(height/2-.24)
         box(slide, "label", 9.7, y, 2.8, .45, label, 20, color=TEAL, bold=True)
         box(slide, ("input", "output")[i], 9.72, y+.53, 2.87, .6, value, 17,
             mono=True, rtl=False)
 
 
-def add_slide(prs, spec, index, specs):
+def linked_references(frame, spec, urls):
+    """Render reviewed Hebrew label groups in source_ids order."""
+    groups = [line.partition(": ") for line in spec.content]
+    if any(not sep or not labels for _, sep, labels in groups) or (
+            sum(len(labels.split(", ")) for _, _, labels in groups) != len(spec.source_ids)):
+        raise ValueError("Expected one bibliography label per source ID")
+    ids = iter(spec.source_ids)
+    for paragraph in frame.paragraphs:
+        prefix, labels = paragraph.text.split(": ", 1)
+        paragraph.clear()
+        paragraph.space_after = Pt(9)
+        for i, part in enumerate([prefix + ": ", *re.split("(, )", labels)]):
+            run = paragraph.add_run()
+            run.text = part
+            run.font.name = "Arial"
+            run.font.size = Pt(23)
+            run.font.bold = i == 0
+            if i % 2:
+                run.hyperlink.address = urls[next(ids)]
+    if next(ids, None) is not None:
+        raise ValueError("Missing source link")
+
+
+def add_slide(prs, spec, index, specs, *, reviewed_urls=None):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide._element.cSld.set("name", spec.id)
     cover = getattr(spec, "topic", None) == "title" or spec.type == "divider"
@@ -148,7 +179,7 @@ def add_slide(prs, spec, index, specs):
         14, rtl=False, color=ink)
     tag = LABELS.get(getattr(spec, "level", None), "עוזר הקורסים האוניברסיטאי")
     box(slide, "section", 6, .32, 6.77, .4, tag, 16, color=accent, bold=True)
-    box(slide, "title", .55, 2.0 if cover else .76, 12.22, 1.45 if cover else .76,
+    box(slide, "title", .55, 1.65 if cover else .76, 12.22, 1.88 if cover else .76,
         spec.title, 48 if cover else 32, bold=True, color=ink)
     content = "\n".join(spec.content)
     if cover:
@@ -157,17 +188,22 @@ def add_slide(prs, spec, index, specs):
     elif spec.type == "diagram":
         diagram(slide, spec)
     elif spec.type in ("code", "table"):
-        box(slide, "content", .56, 1.55, 12.21, .78, content, 21, color=MUTED)
+        # Reserve space for up to four lines without reducing the code font.
+        offset = .7 if len(spec.content) > 2 or len(content) > 170 else 0
+        box(slide, "content", .56, 1.55, 12.21, .78+offset, content,
+            20 if offset else 21, color=MUTED)
         if isinstance(spec, Example):
-            example(slide, spec)
+            example(slide, spec, offset, 17 if reviewed_urls else 16)
         else:
-            comparison(slide, specs)
+            comparison(slide, specs, offset)
     else:
         details = isinstance(spec, (Mechanism, Application))
         block(slide, .56, 2, 12.21, 1.56 if details else 3.77, WHITE)
         block(slide, 12.68, 2, .09, 1.56 if details else 3.77, TEAL)
-        box(slide, "content", .91, 2.06, 11.42, 1.44 if details else 3.65,
-            content, 25 if details else 28)
+        body = box(slide, "content", .91, 2.06, 11.42, 1.44 if details else 3.65,
+            content, (20 if len(spec.content) > 3 else 25) if details else 28)
+        if reviewed_urls and getattr(spec, "topic", None) == "references":
+            linked_references(body.text_frame, spec, reviewed_urls)
         if details:
             pairs = ([("ממשק", "   ".join(spec.api)), ("המעבר", spec.transition)]
                      if isinstance(spec, Mechanism) else

@@ -1,0 +1,32 @@
+{
+  "attempt": 0,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "density",
+      "detail": "Review dense content",
+      "slide": "s02",
+      "shape": null
+    },
+    {
+      "rule": "density",
+      "detail": "Review dense content",
+      "slide": "s22",
+      "shape": null
+    },
+    {
+      "rule": "line_length",
+      "detail": "Review line wrapping",
+      "slide": "s16",
+      "shape": "content"
+    }
+  ],
+  "slide_count": 22,
+  "passed": true,
+  "changes": [
+    "Initial build"
+  ],
+  "spec_sha256": "62b2050914d75f4ec6e38c4fff6cc65bfcf8e091c7af215322eb55efacb9b3ba",
+  "title_offset_pt": 0,
+  "path": "outputs/development/d385104ab85a4fc19314663fedf7d08a/0/presentation.pptx"
+}

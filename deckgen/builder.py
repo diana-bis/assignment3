@@ -47,10 +47,16 @@ def verify(path, specs, expected):
 
 
 def build_deck(raw: bytes | str, destination: Path, *, preview=False,
-               title_offset_pt: int = 0) -> dict:
+               title_offset_pt: int = 0, reviewed: bool = False) -> dict:
     """Build from JSON with a trusted caller-selected destination, saved once."""
-    deck = (Preview.model_validate_json(raw) if preview
-            else validate_outline(raw, *load_inputs()))
+    urls = None
+    if preview:
+        deck = Preview.model_validate_json(raw)
+    else:
+        brief, registry, catalog = load_inputs()
+        deck = validate_outline(raw, brief, registry, catalog)
+        if reviewed:
+            urls = {s.id: str(s.url) for s in registry.sources}
     destination = Path(destination)
     # Unlike external filenames, local host destinations can include a trusted
     # directory. Reject traversal and redirected components before any write.
@@ -72,7 +78,7 @@ def build_deck(raw: bytes | str, destination: Path, *, preview=False,
     prs.core_properties.title = deck.slides[0].title
     snapshots = []
     for i, spec in enumerate(deck.slides, 1):
-        slide = add_slide(prs, spec, i, deck.slides)
+        slide = add_slide(prs, spec, i, deck.slides, reviewed_urls=urls)
         if i == 1 and title_offset_pt:
             title = next(shape for shape in slide.shapes if shape.name == "title")
             title.left += Pt(title_offset_pt)

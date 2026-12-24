@@ -37,6 +37,25 @@ Code minimum pt: 16
 
 Follow the project's outline.schema.json version 1.0. Each slide needs a unique id, Hebrew
 title, type, content list, notes (20–60 explanatory Hebrew words) and source_ids.
+Every content array item must contain at least one Hebrew letter [א-ת], including
+each reference on the last slide. Explain the source's purpose in Hebrew and keep
+the original English names, APIs and course IDs intact. Do not transliterate them.
+Valid: "תיעוד LangGraph לניתוב מותנה", "קורס קדם נדרש: CS101".
+Invalid: "LangGraph Graph API Documentation", "CS101". A Hebrew title does not
+make English-only bullets valid. Leave Python code and structured IDs unchanged.
+
+Keep source_ids (allowed documentation citations) separate from dependencies
+(IDs of earlier code slides whose code this example needs). Never use a package,
+framework, documentation key, current slide or later slide as a dependency.
+The supplied standalone examples require no previous slide. Preserve every
+genuine earlier-code dependency. Never clear dependencies to pass a check.
+Valid independent example: {"source_ids":["graph"],"dependencies":[]}.
+Valid only when the example actually needs earlier code slide s05:
+{"source_ids":["agents"],"dependencies":["s05"]}.
+Invalid for s08: {"dependencies":["graph","langchain","LangGraph","s11"]}.
+For compact layouts use one short sentence above code or tables, two concise
+bullets on mechanism/application slides, and 2–4 words per diagram node.
+Move elaboration into speaker notes.
 General slides need a topic. For each level include mechanism with api and transition,
 code with code, dependencies, input, expected_output, output_kind and provenance, and
 application with limitation and use_case. Use diagram nodes separated by left arrows.
@@ -46,8 +65,24 @@ body, 16 pt table text and 14 pt references as minima. Shorten dense text before
 
 ## Tool sequence and recovery
 
+When submit_section is available, use the shared specification and these steps
+instead of the single-outline sequence. Read all inputs together, including
+the schema if provided, then plan with write_todos. Submit each section once
+as a JSON array via submit_section, in order A (s01-s06), B (s07-s15), C
+(s16-s22). Keep terminology, transitions, IDs and the CS201 question consistent.
+Read the returned context, continue to the next section, then address all
+reported failures with one repair_sections call. Edit only rejected fields.
+Use replacements only for structurally invalid sections. Recheck the combined
+result. Call build_deck with the returned spec_path. A repair after a failed
+build includes a local rebuild. Mark todos completed only after validation.
+Allow at most two repairs across all sections and builds and ten total HTTP
+requests including any retry. Never enable delegation.
+
+For single-outline mode only:
+
 1. Call save_outline(outline_json) once per attempt with the complete JSON string.
-   Use its returned spec_path only. If validation fails, inspect the rule and slide ID.
+   Use its returned spec_path only. If validation fails, address every reported
+   slide and field together before resubmitting. Array indexes start at zero.
 2. Call build_deck(spec_path, output_name="presentation.pptx") once for an accepted
    draft. Check the independent verdict, reopened slide count, notes and layout.
 3. On a content error fix the affected field from the catalog or source, preserve the

@@ -1,0 +1,1 @@
+{"version": 0, "sha256": "6ecba4ca8bb75eb43857f755f1403c31bd21a797b36756d2476a4ea6fa56105d", "errors": [{"section": "A", "slide": "s03", "field": "source_ids", "detail": "Use only approved source IDs", "invalid_value": "['lab1', 'courses', 'graph']"}]}

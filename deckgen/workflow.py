@@ -50,7 +50,8 @@ def _changes(previous, current):
     return changes or ["Retried without changes"]
 
 
-def evaluate_attempt(root, outputs, reports, attempt, draft, previous, *, frozen=False):
+def evaluate_attempt(root, outputs, reports, attempt, draft, previous, *, frozen=False,
+                     extra_checks=None):
     """Freeze, check, render and persist one attempt for either controller."""
     folder = directory(outputs, str(attempt))
     evidence = directory(reports, str(attempt))
@@ -59,7 +60,9 @@ def evaluate_attempt(root, outputs, reports, attempt, draft, previous, *, frozen
             raise ValueError("Frozen outline does not match submitted bytes")
     else:
         _write(folder / "outline.json", draft.raw)
-    _, checks = check_outline(draft.raw)
+    outline, checks = check_outline(draft.raw)
+    if outline is not None and extra_checks is not None:
+        extra_checks(outline, checks)
     target = None
     try:
         target = output_path(folder, draft.output_name)

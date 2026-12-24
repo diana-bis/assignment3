@@ -15,6 +15,7 @@ SKILL = "/skills/four-levels-he-deck/SKILL.md"
 INPUTS = ("brief.json", "sources.json", "courses.json", "examples.json")
 READS = (SKILL, *("/inputs/" + name for name in INPUTS))
 ALLOWED = {"read_file", "write_todos", "save_outline", "build_deck"}
+SECTION_TOOLS = (ALLOWED - {"save_outline"}) | {"submit_section", "repair_sections"}
 
 
 class RequestLimit(RuntimeError):
@@ -40,9 +41,12 @@ class DeckScript(BaseChatModel):
 
     def bind_tools(self, tools, **kwargs):
         names = tuple(t.name if hasattr(t, "name") else t["name"] for t in tools)
-        if set(names) != ALLOWED:
+        if set(names) != self.allowed_tools():
             raise RuntimeError(f"Unexpected tool set: {names}")
         return self.model_copy(update={"bound": names})
+
+    def allowed_tools(self):
+        return ALLOWED
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         number = 1 + sum(e["event"] == "request" for e in self.events)
@@ -103,3 +107,37 @@ class DeckScript(BaseChatModel):
             if self.scenario != "clean":
                 next(s for s in draft["slides"] if s["type"] == "code")["expected_output"] = []
         return [("save_outline", {"outline_json": json.dumps(draft, ensure_ascii=False)})]
+
+
+class SectionScript(DeckScript):
+    """Offline demonstration using the same section tools as the Gemini agent."""
+
+    def allowed_tools(self):
+        return SECTION_TOOLS
+
+    def decide(self, messages):
+        from .section_validation import SECTIONS
+
+        results = [m for m in messages if isinstance(m, ToolMessage)]
+        if not results or results[-1].name in ("read_file", "build_deck"):
+            return super().decide(messages)
+        if results[-1].name == "write_todos":
+            name = "A"
+        else:
+            receipt = json.loads(results[-1].text)
+            if receipt.get("spec_path"):
+                return [("build_deck", dict(spec_path=receipt["spec_path"],
+                                            output_name="presentation.pptx"))]
+            name = receipt.get("next_section")
+            if not name:
+                return []
+        _, brief, sources, catalog, examples = (file_body(m.text) for m in results[:5])
+        slides = compose(Brief.model_validate_json(brief), Registry.model_validate_json(sources),
+                         Catalog.model_validate_json(catalog), json.loads(examples))["slides"]
+        ids = {s["id"]: f"s{i:02}" for i, s in enumerate(slides, 1)}
+        part = [slides[i-1] for i in SECTIONS[name]]
+        for s in part:
+            s["id"] = ids[s["id"]]
+            if "dependencies" in s:
+                s["dependencies"] = [ids[d] for d in s["dependencies"]]
+        return [("submit_section", dict(section=name, slides_json=json.dumps(part, ensure_ascii=False)))]

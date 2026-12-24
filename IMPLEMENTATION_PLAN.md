@@ -113,11 +113,11 @@ The notebook starts the controller. The agent reads the Skill and inputs, writes
 
 ### 5. Run a controlled Gemini integration only after approval
 
-Explicitly select a verified free-tier Gemini Developer API model and project. Fail closed on unknown billing status, missing credentials, quota errors or unsupported capabilities. No fallback, paid provider, online evaluator or automatic retry. Default to offline mode. Propose 10 total model requests per run across all rounds, including any summarization, with zero evaluator calls. Count at the request boundary and stop before exceeding the cap. One agent invocation can require several requests.
+Explicitly select a verified free-tier Gemini Developer API model and project. Fail closed on unknown billing status, missing credentials, quota errors or unsupported capabilities. No fallback, paid provider or online evaluator. The only automatic retry is a single resend after HTTP 503 (temporary capacity), at least 45 seconds later or after the provider's RetryInfo delay when that is at most 120 seconds; it counts toward the request cap and is recorded with `retry: true`. Quota (429), access, timeout and other errors stop at once. Save the sanitized provider error (code, status, redacted message, reasons) and each request's byte size and output-token cap (16,384). Default to offline mode. Propose 10 total model requests per run across all rounds, including any summarization, with zero evaluator calls. Count at the request boundary and stop before exceeding the cap. One agent invocation can require several requests.
 
 Allow initial generation plus at most two automatic correction rounds across the workflow, including preflight corrections. Use immutable run and attempt IDs. Record failed checks, changes, retest outcomes, call counts and unresolved defects. Stop early on success, budget exhaustion or unsafe requests. Never promote an incomplete result. Log only approved event fields, relative paths and outcomes.
 
-**Pass when** mocked quota and budget tests stop without retries, a fourth attempt is impossible, and the approved real run produces a new outline from the brief with the required Skill and build evidence. Keep mocked and real traces clearly distinguished.
+**Pass when** mocked quota and budget tests stop without retries, a mocked 503 is retried once and a second 503 stops the run, a fourth attempt is impossible, and the approved real run produces a new outline from the brief with the required Skill and build evidence. Keep mocked and real traces clearly distinguished.
 
 ### 6. Render, review and package
 

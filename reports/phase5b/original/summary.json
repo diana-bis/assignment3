@@ -1,0 +1,70 @@
+{
+  "run_id": "d385104ab85a4fc19314663fedf7d08a",
+  "mode": "gemini",
+  "scenario": null,
+  "status": "request_limit",
+  "requests": 10,
+  "corrections": 1,
+  "attempts": [
+    {
+      "attempt": 0,
+      "errors": [],
+      "warnings": [
+        {
+          "rule": "density",
+          "detail": "Review dense content",
+          "slide": "s02",
+          "shape": null
+        },
+        {
+          "rule": "density",
+          "detail": "Review dense content",
+          "slide": "s22",
+          "shape": null
+        },
+        {
+          "rule": "line_length",
+          "detail": "Review line wrapping",
+          "slide": "s16",
+          "shape": "content"
+        }
+      ],
+      "slide_count": 22,
+      "passed": true,
+      "changes": [
+        "Initial build"
+      ],
+      "spec_sha256": "62b2050914d75f4ec6e38c4fff6cc65bfcf8e091c7af215322eb55efacb9b3ba",
+      "title_offset_pt": 0,
+      "path": "outputs/development/d385104ab85a4fc19314663fedf7d08a/0/presentation.pptx"
+    }
+  ],
+  "remaining": [],
+  "path": null,
+  "strategy": "sections",
+  "sections": {
+    "A": {
+      "version": 1,
+      "sha256": "733bbbcc9f4daf84c4ccac9f52e296ce82e19782e2afcc7bb4086febe60e1aeb"
+    },
+    "B": {
+      "version": 0,
+      "sha256": "d1881f05c10cdfb0908f350432642573b2e23c5540cfc9442dad4da80f08764c"
+    },
+    "C": {
+      "version": 1,
+      "sha256": "fc6c75a6a506c8a2c193fa75565a59eb5ed58677dbce71c16483fd8e67ea3f6e"
+    }
+  },
+  "model": "gemini-3.5-flash-lite",
+  "budget": 10,
+  "retries": 0,
+  "successful": 10,
+  "failed": 0,
+  "usage": {
+    "cachedContentTokenCount": 60060,
+    "candidatesTokenCount": 7391,
+    "promptTokenCount": 118218,
+    "totalTokenCount": 125609
+  }
+}

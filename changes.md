@@ -1,5 +1,27 @@
 # Assignment 3 change log
 
+## Phase 5B - Archived generation and offline inspection
+
+- Copied the ten output files and eleven reports of run `d385104ab85a4fc19314663fedf7d08a` into [original outputs](outputs/phase5b/original/) and [original reports](reports/phase5b/original/). All 21 SHA-256 values match the pre-review inventory. [Checksums](reports/phase5b/original.sha256) use repository-relative paths. Git preserves the archived bytes. Historical paths inside the records still describe the source run.
+- Appended an offline evidence reader after the corrected rebuild in [the notebook](assignment_03.ipynb). It reads the saved trace and reports, checks hashes and displays the original build result separately from the controller verdict. The original run used one repair for slides 3 and 22. No new generation was needed.
+- Added [installation and execution instructions](README.md). The existing Level 1 demonstration already shows the decorated tool, message types and call ID check. The README explains how they fit together. The reviewed specification, presentation and PDF are unchanged.
+
+## Phase 5B - Offline educational revision
+
+The original Gemini run `d385104ab85a4fc19314663fedf7d08a` remains unchanged. Its presentation passed independent validation and its controller stopped at the request limit. The corrected teaching edition is a separate offline revision.
+
+- Updated the Hebrew outline and speaker notes in `outputs/phase5b/corrected/outline.json`. Slides 1-6 distinguish alternative implementations and tool proposals from execution. Slides 7-15 explain actual routing, middleware, planning and temporary file handling. Slides 16-21 compare the implementations and describe the original run. Slide 22 maps eleven Hebrew labels to registered sources.
+- Kept the four tested Python examples intact. The existing builder now renders 17-point code and bibliography hyperlinks before its single save in reviewed mode. The standard notebook and preview paths retain their defaults.
+- Moved the shared Skill check into the offline validator to avoid importing Gemini configuration. The rebuild command reads the corrected outline and project inputs. It never edits a saved presentation.
+
+From the repository root with the project environment active, run the following command with a fresh destination.
+
+```powershell
+python -m scripts.reviewed_deck outputs/development/reviewed-rebuild
+```
+
+The result is `presentation.pptx` in that directory. Existing files are protected against overwrite. No notebook execution, API key or network is needed. Run `python -m pytest -q tests/test_reviewed_deck.py` to compare the rebuilt slides, relationships and notes against the corrected edition. The reviewed PDF remains applicable because the rebuilt content, formatting and link targets match its source.
+
 ## Phase 5A - Real Gemini structured generation
 
 The optional notebook pilot uses LangChain and Gemini 3.5 Flash-Lite. Each manual test sends at most one request. Run All skips the live pilot. The saved successful output came from a manual run. The two-slide preview uses the existing slide contract and leaves full-deck requirements unchanged.
