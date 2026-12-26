@@ -1,5 +1,7 @@
 """Shared slide order and local checks for the 22-slide course assistant deck."""
 import json
+import re
+
 from pydantic import TypeAdapter, ValidationError
 
 from .schema import LEVELS, SlideSpec, load_inputs
@@ -27,6 +29,10 @@ def validate_section(spec, name, slides, earlier):
     """Check fields independently so a Hebrew error cannot hide a dependency error."""
     slots = spec["sections"][name]
     errors = []
+    if slides is None:
+        return [dict(section=name, field="slides", detail=(
+            f"Invalid JSON. Do not call submit_section again. After section C resend these "
+            f"{len(slots)} slides via repair_sections replacements"))]
     if not isinstance(slides, list) or len(slides) != len(slots):
         return [dict(section=name, field="slides", detail=f"Submit {len(slots)} ordered slides")]
     previous = {s["id"] for s in earlier if s.get("type") == "code"
@@ -55,6 +61,14 @@ def validate_section(spec, name, slides, earlier):
         else:
             if not 20 <= len(parsed.notes.split()) <= 60:
                 problem("notes", "Use 20-60 words", parsed.notes)
+        for field, value in slide.items():
+            if field == "code":
+                continue
+            text = json.dumps(value, ensure_ascii=False)
+            if re.search("[\u0400-\u04ff\u0600-\u06ff]", text):
+                problem(field, "Replace Arabic or Cyrillic letters with Hebrew", value)
+            if "<-" in text or "->" in text:
+                problem(field, "Use separate content items, or ← between diagram nodes", value)
         sources = slide.get("source_ids")
         if isinstance(sources, list) and any(x not in spec["brief"]["allowed_source_ids"]
                                              for x in sources):

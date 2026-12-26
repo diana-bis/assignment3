@@ -1,12 +1,20 @@
 """Offline authoring rules for the mock model. No fixture or deck is read."""
 from .schema import LEVELS
 
+# What each level spares the developer, and what the developer still owns.
+DUTIES = {
+    "blocks": ("כתיבת פורמט ההודעות וסכימת הכלי", "הפעלת הכלי, סדר ההודעות והטיפול בשגיאות"),
+    "graph": ("ניהול ידני של מעברים ועדכוני מצב", "הגדרת המצב, הצמתים ותנאי הניתוב"),
+    "agent": ("כתיבת לולאת המודל והכלים", "בחירת הכלים, מגבלת הצעדים ובדיקת התשובה"),
+    "deep": ("הקמת תכנון, קבצים וטעינת מיומנויות", "הרשאות, תוכן המיומנות ואימות התוצרים"),
+}
+
 # Each row is an instructional unit, not a serialized slide. The brief drives
 # the question, goals and length. The catalog supplies the measured answer.
 UNITS = {
     "blocks": (
         "אבני בניין", ["ChatOpenAI", "messages", "@tool"],
-        "המודל מציע קריאה לכלי. היישום בוחר אם לבצע אותה ומחזיר הודעת תוצאה.",
+        "המודל מציע קריאה לכלי ב־AIMessage. היישום מבצע אותה ומחזיר ToolMessage.",
         "מתחילים בהפרדה בין הצעה לביצוע",
         "היישום אחראי לאימות הארגומנטים ולניהול השיחה", "שאילתה יחידה",
         "במעבדה הוצג מודל שיחה חיצוני. כאן מודל מקומי מתוסרט מחזיר בקשה מובנית. רק לאחר שהיישום מפעיל את הכלי מתבצעת קריאה אמיתית בקטלוג.",
@@ -30,7 +38,7 @@ UNITS = {
         "כאשר מוסיפים חיפוש לפי שם או לפי נקודות זכות, הסוכן יכול לבחור כלי לפי השאלה. הכנת מסמך ארוך דורשת גם תכנון ושמירת תוצרי ביניים."),
     "deep": (
         "מסגרת לסוכן", ["create_deep_agent", "Skills"],
-        "הסוכן קורא הנחיות, מתכנן משימה, מפעיל את כלי הקטלוג ושומר את התוצאה בקובץ.",
+        "הסוכן קורא הנחיות, מתכנן משימה, מפעיל את כלי הקטלוג ושומר את התוצאה בקובץ. האצלה לסוכן משנה אפשרית לפי הצורך.",
         "מוסיפים ללולאה תכנון וזיכרון בקבצים",
         "נדרשים בידוד קבצים, הרשאות ובדיקת תוצרים", "הכנת מדריך לימוד",
         "המסגרת מוסיפה כלים לניהול משימות וקבצים. הנחיות המיומנות זמינות לפי צורך. האצלה לסוכן משנה אפשרית, אך בדוגמה הזאת סוכן יחיד מספיק לביצוע המשימה.",
@@ -69,7 +77,8 @@ def compose(brief, sources, catalog, examples):
             demo, refs, level=level, code=examples[level], dependencies=[], input=brief.course_id,
             expected_output=ids, output_kind="measured", provenance="new")
         add("application", "מתי לבחור ברמה זו", "דרישות הקדם הישירות הן " + " ו־".join(ids),
-            discussion, refs, level=level, limitation=limit, use_case=use)
+            discussion, refs, level=level, limitation=limit, use_case=use,
+            saves=DUTIES[level][0], developer=DUTIES[level][1])
     general("comparison", "השוואת ארבע הרמות", "הבחירה תלויה במידת השליטה הנדרשת ובמשך המשימה.",
             "קראו כל שורה מימין לשמאל ובחנו מה מספקת הספרייה. בכל ארבע הרמות נותרת בידי המפתח האחריות לנכונות הנתונים, לבדיקות ולהרשאות הגישה.", ["lab1", "lab4"], "table")
     if brief.slide_count >= 21:

@@ -1,0 +1,1 @@
+{"versions": {"A": {"version": 1, "sha256": "0a54097271e052189d5108d128f5a35bf011df27b6d8f437a93351e663b9b2ff"}, "B": {"version": 0, "sha256": "fa5be692b29e0888bda572ea5a7afadc693ac5614e791cd9e17de3438bb4d758"}, "C": {"version": 1, "sha256": "ba9dcc450eb4c376eea83d8229d1eb8d87ead9a0f3b4b01a5a38327c0aaa6df4"}}, "errors": [], "passed": true}

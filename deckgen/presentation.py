@@ -21,7 +21,7 @@ from .gemini import MODEL, Meter, RequestBlocked, configured_model
 from .paths import development_dir, directory, spec_path
 from .schema import LEVELS
 from .validate import check_outline, check_skill, inspect_deck
-from .workflow import Draft, MAX_CORRECTIONS, evaluate_attempt
+from .workflow import Draft, MAX_CORRECTIONS, MAX_REQUESTS, evaluate_attempt
 
 SCHEMA = "/inputs/outline.schema.json"
 LIVE_READS = (*READS, SCHEMA)
@@ -43,8 +43,13 @@ TEACHING = (
     "of previous code slides that must run first. Never put source IDs, package names, "
     "frameworks or future IDs there. For example use source_ids [\"graph\"] and "
     "dependencies [] on the independent StateGraph example. "
-    "Include ChatOpenAI, StateGraph, create_agent and create_deep_agent respectively "
-    "in mechanism api lists. Teach actual implementation, not generic definitions. "
+    "List ChatOpenAI, StateGraph, create_agent and create_deep_agent respectively "
+    "first in the mechanism api lists, and add @tool for blocks. Name AIMessage and "
+    "ToolMessage in the blocks mechanism content. Explain optional delegation (האצלה) "
+    "to a subagent in the deep mechanism content. Every application slide needs the "
+    "fields saves (what this level spares the developer) and developer (what remains "
+    "the developer's responsibility), each specific Hebrew of at most 60 characters. "
+    "They fill the comparison table. Teach actual implementation, not generic definitions. "
     "Use short diagram labels and brief bullets. Cite only brief-approved IDs. "
 )
 FULL_PROMPT = LIVE_PROMPT + TEACHING + (
@@ -118,10 +123,10 @@ class CorrectionsExhausted(RuntimeError):
 class PresentationRun:
     """One instance per run. No agent access to reports, prior runs or secrets."""
 
-    def __init__(self, *, root=ROOT, scenario="clean", budget=10, mode="scripted",
+    def __init__(self, *, root=ROOT, scenario="clean", budget=MAX_REQUESTS, mode="scripted",
                  free_tier_verified=False, billing_disabled=False, sectioned=False):
-        if type(budget) is not int or not 1 <= budget <= 10:
-            raise ValueError("Request budget must be 1-10")
+        if type(budget) is not int or not 1 <= budget <= MAX_REQUESTS:
+            raise ValueError(f"Request budget must be 1-{MAX_REQUESTS}")
         if mode not in ("scripted", "gemini") or (mode == "gemini" and scenario != "clean"):
             raise ValueError("Select scripted or gemini. Scenarios are scripted only.")
         self.mode = mode
@@ -234,6 +239,12 @@ class PresentationRun:
             with self.lock:
                 if not self.planned or self.reads != self.required:
                     raise ProtocolError("Read and plan before submitting sections")
+                if section != self.sections.next_name:
+                    # Nothing changes. The turn still counts toward the request limit.
+                    self.events.append(dict(event="out_of_order", section=section))
+                    return json.dumps(dict(self.sections.feedback(), accepted=False,
+                                           spec_path=self.pending and self.pending[0]),
+                                      ensure_ascii=False)
                 self.sections.submit(section, slides_json)
                 return json.dumps(self._section_result(), ensure_ascii=False)
 
@@ -343,7 +354,8 @@ class PresentationRun:
             raise ProtocolError("Final specification changed")
         if self.sections:
             self.sections.verify(raw)
-            if sum(name == "submit_section" for _, name in recorded) != 3:
+            ignored = sum(e["event"] == "out_of_order" for e in self.events)
+            if sum(name == "submit_section" for _, name in recorded) - ignored != 3:
                 raise ProtocolError("Missing section receipts")
         checks = inspect_deck(raw, folder / "presentation.pptx")
         if checks.errors:

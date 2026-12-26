@@ -1,0 +1,58 @@
+{
+  "run_id": "f0d62c4f1241469c90b77f44dcc9af79",
+  "mode": "gemini",
+  "scenario": null,
+  "status": "passed",
+  "requests": 10,
+  "corrections": 1,
+  "attempts": [
+    {
+      "attempt": 0,
+      "errors": [],
+      "warnings": [
+        {
+          "rule": "density",
+          "detail": "Review dense content",
+          "slide": "s22",
+          "shape": null
+        }
+      ],
+      "slide_count": 22,
+      "passed": true,
+      "changes": [
+        "Initial build"
+      ],
+      "spec_sha256": "7b2031d07aab22cb5e0795585fe841203a6bba8cbd1149e864eb8827fc220f0b",
+      "title_offset_pt": 0,
+      "path": "outputs/development/f0d62c4f1241469c90b77f44dcc9af79/0/presentation.pptx"
+    }
+  ],
+  "remaining": [],
+  "path": "outputs/development/f0d62c4f1241469c90b77f44dcc9af79/0/presentation.pptx",
+  "strategy": "sections",
+  "sections": {
+    "A": {
+      "version": 1,
+      "sha256": "0a54097271e052189d5108d128f5a35bf011df27b6d8f437a93351e663b9b2ff"
+    },
+    "B": {
+      "version": 0,
+      "sha256": "fa5be692b29e0888bda572ea5a7afadc693ac5614e791cd9e17de3438bb4d758"
+    },
+    "C": {
+      "version": 1,
+      "sha256": "ba9dcc450eb4c376eea83d8229d1eb8d87ead9a0f3b4b01a5a38327c0aaa6df4"
+    }
+  },
+  "model": "gemini-3.5-flash-lite",
+  "budget": 14,
+  "retries": 0,
+  "successful": 10,
+  "failed": 0,
+  "usage": {
+    "cachedContentTokenCount": 71615,
+    "candidatesTokenCount": 8056,
+    "promptTokenCount": 127867,
+    "totalTokenCount": 135923
+  }
+}

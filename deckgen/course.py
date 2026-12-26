@@ -29,6 +29,10 @@ def prerequisites(course_id: str) -> str:
     return json.dumps({"course": course_id, "prerequisites": ids})
 
 
+# The undecorated lookup, for examples that declare their own @tool.
+search = prerequisites.func
+
+
 def answer(text):
     """Keep unknown courses distinct from courses with zero prerequisites."""
     data = json.loads(text)

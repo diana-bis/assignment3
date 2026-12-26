@@ -102,16 +102,39 @@ def _outline_errors(raw, exc, inputs, checks):
 
 def check_skill(outline, checks):
     """Enforce reviewed examples and teaching requirements before live rendering."""
+    for slide in outline.slides:
+        # The interface row holds about 56 Consolas characters at 21 pt.
+        if slide.type == "mechanism" and len("   ".join(slide.api)) > 56:
+            checks.issue("skill_api", "Keep only the 2-3 main API names", slide.id)
     for sid in outline.note_warnings():
         checks.issue("skill_notes", "Use 20-60 words in speaker notes", sid)
     api = dict(zip(LEVELS, ("ChatOpenAI", "StateGraph", "create_agent", "create_deep_agent")))
+
+    def require(passed, rule, detail, sid):
+        if not passed:
+            checks.issue(rule, detail, sid)
+
     for slide in outline.slides:
         if slide.type == "code":
             expected = (DATA / "examples" / f"{slide.level}.py").read_text(encoding="utf-8")
             if slide.code.strip() != expected.strip():
                 checks.issue("skill_code", f"Copy the reviewed {slide.level} example verbatim", slide.id)
-        if slide.type == "mechanism" and api[slide.level] not in slide.api:
-            checks.issue("skill_api", f"Include {api[slide.level]} in api", slide.id)
+        text = " ".join(slide.content)
+        if slide.type == "mechanism":
+            require(slide.api[0] == api[slide.level], "skill_api",
+                    f"List {api[slide.level]} first in api", slide.id)
+            if slide.level == "blocks":
+                require("@tool" in slide.api, "skill_api", "Include @tool in api", slide.id)
+                require("AIMessage" in text and "ToolMessage" in text, "skill_messages",
+                        "Explain AIMessage and ToolMessage in content", slide.id)
+            if slide.level == "deep":
+                require("אצל" in text or "אצי" in text, "skill_delegation",
+                        "Explain optional delegation (האצלה) in content", slide.id)
+        if slide.type == "application":
+            for field in ("saves", "developer"):
+                value = getattr(slide, field)
+                require(value and len(value) <= 60, f"skill_{field}",
+                        f"Write {field} in Hebrew, at most 60 characters", slide.id)
 
 
 def check_outline(raw):
@@ -130,7 +153,7 @@ def check_outline(raw):
             labels = [part.strip() for line in s.content for part in line.split("←")]
             if not all(labels) or len(labels) > 5:
                 checks.issue("diagram", "Expected 1-5 non-empty nodes", s.id)
-        if isinstance(s, Example) and len(s.code.splitlines()) > 12:
+        if isinstance(s, Example) and len(s.code.splitlines()) > 14:
             checks.issue("density", "Review long code block", s.id, warning=True)
         if len(s.content) > 5 or len(" ".join(s.content)) > 220:
             checks.issue("density", "Review dense content", s.id, warning=True)
@@ -185,9 +208,13 @@ def _expected(spec, slides):
     elif spec.type == "table":
         uses = {s.level: s.use_case for s in slides if isinstance(s, Application)}
         apis = {s.level: s.api[0] for s in slides if isinstance(s, Mechanism)}
+        duties = {s.level: [s.developer, s.saves] for s in slides if isinstance(s, Application)}
         labels = ["אבני בניין", "תזמור", "סוכן", "מסגרת לסוכן"]
         fields["comparison"] = [["מקרה שימוש", "API", "רמה"]] + [
             [uses[level], apis[level], label] for level, label in zip(LEVELS, labels)]
+        if all(all(duties[level]) for level in LEVELS):
+            fields["comparison"] = [["באחריות המפתח", "מה נחסך", "API", "רמה"]] + [
+                [*duties[level], apis[level], label] for level, label in zip(LEVELS, labels)]
     return fields
 
 
@@ -218,10 +245,17 @@ def _slide(slide, spec, specs, deck, checks):
             for r, row in enumerate(shape.table.rows):
                 for c, cell in enumerate(row.cells):
                     _text(cell.text_frame, sid, f"{name}[{r},{c}]", checks,
-                          cell=True, api=r > 0 and c == 1)
+                          cell=True, api=r > 0 and c == len(row.cells)-2)
         elif shape.has_text_frame:
             found[name] = shape.text
             _text(shape.text_frame, sid, name, checks)
+            if name == "code":
+                # Consolas is 1.17 em high. Shape bounds alone cannot reveal clipping.
+                needed = sum(max((r.font.size.pt for r in p.runs if r.font.size), default=16)
+                             * 1.17 * (p.line_spacing or 1) for p in shape.text_frame.paragraphs)
+                if needed > shape.height.pt:
+                    checks.issue("overflow", "Code is clipped. Shorten content to two items",
+                                 sid, name)
     for name, value in expected.items():
         if found.get(name) != value:
             checks.issue("content", "Missing or altered text", sid, name)

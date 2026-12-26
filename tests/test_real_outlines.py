@@ -8,6 +8,7 @@ from pptx import Presentation
 from deckgen.builder import build_deck
 from deckgen.presentation import check_skill
 from deckgen.validate import check_outline, inspect_deck
+from support import current_rules
 
 
 FIXTURES = Path(__file__).parent / "fixtures/gemini/72a290fb95294119a156720be4f751f5"
@@ -41,7 +42,7 @@ def test_collect_all_fields(attempt):
 
 
 def independent_examples():
-    data = draft(2)
+    data = current_rules(draft(2))
     for slide in data["slides"]:
         if slide["type"] == "code":
             slide["dependencies"] = []

@@ -1,4 +1,8 @@
-"""Editable widescreen layouts. Coordinates are inches, type sizes are points."""
+"""Editable widescreen layouts. Coordinates are inches, type sizes are points.
+
+The widescreen geometry, blank layout and text helper pattern are adapted from the
+course's slide_kit.py (Ed Donner, MIT License). See THIRD_PARTY_NOTICES.md.
+"""
 import re
 
 from pptx.dml.color import RGBColor
@@ -42,13 +46,14 @@ def write(frame, text, size, color=NAVY, bold=False, rtl=True, mono=False):
         p.alignment = PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT
         p._p.get_or_add_pPr().set("rtl", "1" if rtl else "0")
         p.space_before = p.space_after = Pt(0)
-        p.line_spacing = 1.06
-        # PowerPoint otherwise splits digits from Latin course identifiers.
-        parts = re.split(r"([A-Za-z][A-Za-z0-9_]*)", line) if rtl else [line]
+        p.line_spacing = 1.0 if mono else 1.06
+        # PowerPoint otherwise splits digits from Latin course identifiers and
+        # reverses the word order of English phrases inside Hebrew text.
+        parts = re.split(r"(@?[A-Za-z][A-Za-z0-9_]*(?:[ -][A-Za-z0-9_]+)*)", line) if rtl else [line]
         for part in parts:
             if not part and line:
                 continue
-            latin = bool(re.match("[A-Za-z]", part))
+            latin = bool(re.match("@?[A-Za-z]", part))
             run = p.add_run()
             run.text = part
             font = run.font
@@ -106,10 +111,18 @@ def comparison(slide, specs, offset=0):
         rows.append([uses.get(level, ""), apis.get(level, default), LABELS[level]])
     if not uses:
         rows = [row[1:] for row in rows]
+    duties = {s.level: (s.developer, s.saves) for s in specs if isinstance(s, Application)}
+    detailed = len(duties) == len(LEVELS) and all(all(pair) for pair in duties.values())
+    if detailed:
+        rows = [["באחריות המפתח", "מה נחסך", *rows[0][1:]]] + [
+            [*duties[level], *row[1:]] for level, row in zip(LEVELS, rows[1:])]
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(.56),
                                    Inches(2.55+offset), Inches(12.21), Inches(3.72-offset))
     shape.name = "comparison"
-    if uses and offset:
+    if detailed:
+        for column, width in zip(shape.table.columns, (4.0, 3.85, 2.55, 1.81)):
+            column.width = Inches(width)
+    elif uses and offset:
         for column, width in zip(shape.table.columns, (6.1, 3.45, 2.66)):
             column.width = Inches(width)
     for r, row in enumerate(rows):
@@ -117,7 +130,7 @@ def comparison(slide, specs, offset=0):
             cell = shape.table.cell(r, c)
             fill(cell, NAVY if not r else (WHITE if r % 2 else PALE))
             api = c == len(row)-2
-            write(cell.text_frame, value, 16 if offset else 18, WHITE if not r else NAVY,
+            write(cell.text_frame, value, 16 if offset or detailed else 18, WHITE if not r else NAVY,
                   bold=not r or c == len(row)-1, rtl=not api, mono=api and bool(r))
             cell.margin_left = cell.margin_right = Inches(.2)
 
@@ -158,6 +171,8 @@ def linked_references(frame, spec, urls):
             run.font.name = "Arial"
             run.font.size = Pt(23)
             run.font.bold = i == 0
+            # Without a language PowerPoint can detach the colon from its label.
+            run._r.get_or_add_rPr().set("lang", "he-IL")
             if i % 2:
                 run.hyperlink.address = urls[next(ids)]
     if next(ids, None) is not None:
@@ -189,11 +204,13 @@ def add_slide(prs, spec, index, specs, *, reviewed_urls=None):
         diagram(slide, spec)
     elif spec.type in ("code", "table"):
         # Reserve space for up to four lines without reducing the code font.
-        offset = .7 if len(spec.content) > 2 or len(content) > 170 else 0
+        offset = (.7 if len(spec.content) > 3 or len(content) > 170 else
+                  .3 if len(spec.content) == 3 else 0)
         box(slide, "content", .56, 1.55, 12.21, .78+offset, content,
             20 if offset else 21, color=MUTED)
         if isinstance(spec, Example):
-            example(slide, spec, offset, 17 if reviewed_urls else 16)
+            large = reviewed_urls and len(spec.code.splitlines()) <= 12
+            example(slide, spec, offset, 17 if large else 16)
         else:
             comparison(slide, specs, offset)
     else:

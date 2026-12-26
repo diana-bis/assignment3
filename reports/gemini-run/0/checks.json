@@ -1,0 +1,20 @@
+{
+  "attempt": 0,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "density",
+      "detail": "Review dense content",
+      "slide": "s22",
+      "shape": null
+    }
+  ],
+  "slide_count": 22,
+  "passed": true,
+  "changes": [
+    "Initial build"
+  ],
+  "spec_sha256": "7b2031d07aab22cb5e0795585fe841203a6bba8cbd1149e864eb8827fc220f0b",
+  "title_offset_pt": 0,
+  "path": "outputs/development/f0d62c4f1241469c90b77f44dcc9af79/0/presentation.pptx"
+}

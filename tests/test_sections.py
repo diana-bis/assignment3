@@ -8,12 +8,13 @@ from deckgen.catalog import ROOT
 from deckgen.presentation import PresentationRun, check_skill
 from deckgen.sections import Sections, SectionError
 from deckgen.section_validation import SECTIONS
+from support import current_rules
 
 FIXTURES = ROOT / "tests/fixtures/gemini/72a290fb95294119a156720be4f751f5"
 
 
 def recorded(attempt):
-    return json.loads((FIXTURES / f"attempt-{attempt}.json").read_bytes())
+    return current_rules(json.loads((FIXTURES / f"attempt-{attempt}.json").read_bytes()))
 
 
 def replay(tmp_path, data):
@@ -119,3 +120,47 @@ def test_real_b_and_c_in_one_patch(tmp_path):
     assert assembled["slides"][:6] == initial["slides"][:6]
     assert [s["source_ids"] for s in assembled["slides"]] == [
         s["source_ids"] for s in initial["slides"]]
+
+
+@pytest.mark.parametrize("extra", ["}", "\n}", "]}"])
+def test_stray_closing_bracket_is_trimmed_and_recorded(tmp_path, extra):
+    """Gemini run 75253521 appended one brace to otherwise valid sections."""
+    events = []
+    store = Sections(tmp_path, tmp_path, events)
+    part = recorded(2)["slides"][:6]
+    raw = json.dumps(part) + extra
+    store.submit("A", raw)
+    store.validate(check_skill)
+    assert store.parts["A"] == part and not store.errors
+    assert (store.outputs / "A/received-0.txt").read_text(encoding="utf-8") == raw
+    assert dict(event="trimmed", section="A", removed=extra.strip()) in events
+
+
+@pytest.mark.parametrize("raw", ['[{"id": "s01"', "[] []", '[] {"id": "s01"}'])
+def test_other_invalid_json_explains_the_repair(tmp_path, raw):
+    store = Sections(tmp_path, tmp_path, [])
+    store.submit("A", raw)
+    store.validate(check_skill)
+    assert store.parts["A"] is None
+    [error] = store.errors
+    assert error["field"] == "slides" and "Invalid JSON" in error["detail"]
+    assert "repair_sections" in error["detail"]
+
+
+@pytest.mark.parametrize("index,field,value", [
+    (12, "transition", "מאפשר טיפול \u0628\u0645שימות מורכבות"),  # Recorded in run 75253521.
+    (2, "content", ["רכיבי בסיס <- ניהול קריאות"]),
+    (0, "title", "ארבע רמות אב\u0441\u0442ראקציה"),  # Cyrillic, from run 9ae5ae20.
+])
+def test_unreadable_text_is_a_repairable_field_error(tmp_path, index, field, value):
+    data = recorded(2)
+    for slide in data["slides"]:
+        if slide["type"] == "code":
+            slide["dependencies"] = []
+    good = data["slides"][index][field]
+    data["slides"][index][field] = value
+    store = replay(tmp_path, data)
+    sid = data["slides"][index]["id"]
+    assert {(e["slide"], e["field"]) for e in store.errors} == {(sid, field)}
+    assert store.repair(json.dumps(dict(patches=[dict(slide_id=sid, field=field, value=good)])))
+    assert store.validate(check_skill)

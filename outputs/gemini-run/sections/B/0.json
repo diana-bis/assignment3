@@ -1,0 +1,176 @@
+[
+  {
+    "id": "s07",
+    "title": "רמה 2: מנגנון גרפים וניתוב מותנה",
+    "type": "mechanism",
+    "level": "graph",
+    "api": [
+      "StateGraph",
+      "START",
+      "CourseState",
+      "add_conditional_edges"
+    ],
+    "transition": "מעבר מלולאות ידניות לניהול מצב מובנה וניתוב מותנה בגרף",
+    "content": [
+      "הגדרת מבנה נתונים טיפוסי למצב המערכת (CourseState)",
+      "הוספת צמתים לחיפוש ולטיפול במצבי מציאת או אי-מצאות קורס",
+      "נתוב אוטומטי של הזרימה באמצעות קשתות מותנות"
+    ],
+    "notes": "ברמה השנייה אנו עוברים לשימוש בגרפים באמצעות StateGraph. המנגנון מאפשר להגדיר מצב מובנה, להוסיף צמתים לחיפוש ולבדיקה, ולנתב את הזרימה באופן אוטומטי על בסיס תוצאת החיפוש בקטלוג הקורסים המקומי.",
+    "source_ids": ["lab2", "graph"]
+  },
+  {
+    "id": "s08",
+    "title": "רמה 2: קוד גרפים וניתוב",
+    "type": "code",
+    "level": "graph",
+    "code": "from langgraph.graph import START, StateGraph\nfrom deckgen.course import CourseState, lookup, route, answer\n\ndef run(course_id):\n    graph = StateGraph(CourseState)\n    graph.add_node(\"lookup\", lookup)\n    graph.add_node(\"found\", lambda s: {\"status\": \"found\"})\n    graph.add_node(\"unknown\", lambda s: {\"status\": \"unknown\"})\n    graph.add_edge(START, \"lookup\")\n    graph.add_conditional_edges(\"lookup\", route)\n    state = graph.compile().invoke({\"course_id\": course_id})\n    return answer(state[\"result\"])",
+    "dependencies": [],
+    "input": "CS201",
+    "expected_output": [
+      "CS101",
+      "MA101"
+    ],
+    "output_kind": "illustrative",
+    "provenance": "adapted",
+    "content": [
+      "הגדרת גרף מצבים עם צומת חיפוש וצמתים מותנים למציאת קורס",
+      "הוספת קשתות מותנות המנתבות לפי סטטוס החיפוש בקטלוג",
+      "הדרת הרצה והפקת תשובה סופית עבור דרישות קדם CS201"
+    ],
+    "notes": "קוד זה מדגים בניית גרף ב-LangGraph. אנו יוצרים StateGraph עם CourseState, מגדירים צמתי חיפוש, הצלחה וחוסר ידיעה, ומחברים אותם באמצעות קשתות מותנות המובילות להרצת המערכת והחזרת התשובה.",
+    "source_ids": ["lab2", "graph"]
+  },
+  {
+    "id": "s09",
+    "title": "רמה 2: יישום ומגבלות גרפים",
+    "type": "application",
+    "level": "graph",
+    "limitation": "מבנה הגרף קשיח מראש ואינו מתאים למשימות פתוחות ודינמיות",
+    "use_case": "תהליכי עבודה עקביים ומובנים הדורשים מסלולי מעבר מוגדרים היטב",
+    "saves": "ניהול מעבר הצעדים במצב",
+    "developer": "הגדרת מבנה הצמתים והקשתות מראש",
+    "content": [
+      "אכיפת סדר פעולות ברור ומבוקר באמצעות גרף מצבים",
+      "מניעת סטייה של המערכת ממסלולים שלא הוגדרו מראש"
+    ],
+    "notes": "שימוש בגרפים חוסך את ניהול מעבר הצעדים במצב, אך המבנה נשאר קשיח ודורש מהמפתח להגדיר מראש את כל הצמתים והקשתות האפשריות.",
+    "source_ids": ["lab2", "graph"]
+  },
+  {
+    "id": "s10",
+    "title": "רמה 3: מנגנון סוכנים ולולאת החלטה",
+    "type": "mechanism",
+    "level": "agent",
+    "api": [
+      "create_agent",
+      "CourseModel",
+      "prerequisites",
+      "audit"
+    ],
+    "transition": "מעבר מגרפים קשיחים לסוכן אוטונומי המנהל לולאת בחירת כלים דינמית",
+    "content": [
+      "שימוש בפונקציית create_agent ליצירת סוכן מודרני",
+      "שילוב מודל שפה, רשימת כלים ותקעי בקרת ביניים (middleware)",
+      "ניהול אוטונומי של לולאת קריאה, תגובה והפעלת כלים"
+    ],
+    "notes": "ברמה השלישית אנו עוברים לסוכנים אוטונומיים באמצעות create_agent. הסוכן מנהל בעצמו את לולאת הבחירה בין כלים שונים, בודק את התוצאות, ומפעיל מנגנוני ביקורת ובקרה דינמיים לפי הצורך.",
+    "source_ids": ["lab3", "agents"]
+  },
+  {
+    "id": "s11",
+    "title": "רמה 3: קוד סוכן ולולאת פעולה",
+    "type": "code",
+    "level": "agent",
+    "code": "from langchain.agents import create_agent\nfrom deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites, audit\n\n\ndef run(course_id):\n    agent = create_agent(CourseModel(), tools=[prerequisites],\n                         middleware=[audit([])])\n    state = agent.invoke({\"messages\": [question(course_id)]})\n    return answer(state[\"messages\"][-1].text)",
+    "dependencies": [],
+    "input": "CS201",
+    "expected_output": [
+      "CS101",
+      "MA101"
+    ],
+    "output_kind": "illustrative",
+    "provenance": "adapted",
+    "content": [
+      "יצירת סוכן אוטונומי באמצעות create_agent ומודל הקורסים",
+      "הזרקת כלי חיפוש דרישות קדם ומנגנון ביקורת (audit)",
+      "הרצת הסוכן על שאילתת CS201 והפקת התשובה הסופית"
+    ],
+    "notes": "קוד זה מציג יצירת סוכן פשוט באמצעות create_agent. הסוכן מקבל את מודל הקורסים, כלי החיפוש ומנגנון ביקורת, ומפעיל את עצמו באופן אוטונומי על השאילתא כדי להחזיר את דרישות הקדם של CS201.",
+    "source_ids": ["lab3", "agents"]
+  },
+  {
+    "id": "s12",
+    "title": "רמה 3: יישום ומגבלות סוכנים",
+    "type": "application",
+    "level": "agent",
+    "limitation": "לולאות סוכן עלולות להיכנס לאינסוף חזרות או לסטות מהיעד",
+    "use_case": "פתרון בעיות דינמיות הדורשות בחירת כלים חכמה בזמן אמת",
+    "saves": "כתיבת לולאות קריאה למודל",
+    "developer": "הגדרת מדיניות עצירת הסוכן ובקרת איכות",
+    "content": [
+      "גמישות רבה בהתמודדות עם שאילתות פתוחות ומורכבות",
+      "חיסכון בכתיבת לולאות קריאה ידניות מול מודל השפה"
+    ],
+    "notes": "סוכנים אוטונומיים חוסכים את כתיבת לולאות הקריאה למודל, אך מציבים אתגרים של בקרת איכות ומניעת כניסה ללולאות אינסופיות, המחייבות את המפתח להגדיר מדיניות עצירה ברורה.",
+    "source_ids": ["lab3", "agents"]
+  },
+  {
+    "id": "s13",
+    "title": "רמה 4: מנגנון סוכנים עמוקים ומיומנויות",
+    "type": "mechanism",
+    "level": "deep",
+    "api": [
+      "create_deep_agent",
+      "FilesystemBackend",
+      "TodoListMiddleware",
+      "course_workspace"
+    ],
+    "transition": "מעבר מסוכן בודד למערכת עמוקה הכוללת תכנון, ניהול קבצים ומיומנויות",
+    "content": [
+      "יצירת סוכן עמוק עם create_deep_agent לניהול משימות מורכבות",
+      "האצלה (delegation) לתת-סוכן היא אופציונלית ודוגמה זו מנטרלת אותה",
+      "שימוש במערכת קבצים וירטואלית, רשימת משימות ומיומנויות חיצוניות"
+    ],
+    "notes": "ברמה הרביעית והמתקדמת ביותר אנו משתמשים בסוכנים עמוקים (Deep Agents). המערכת כוללת תכנון משימות, אחסון בקבצים וירטואליים ומיומנויות מודולריות. האצלת סמכויות לתת-סוכן היא אופציונלית, ובדוגמה הנוכחית היא מנוטרלת לטובת פשטות ובקרה.",
+    "source_ids": ["lab4", "deepagents", "skills", "backends"]
+  },
+  {
+    "id": "s14",
+    "title": "רמה 4: קוד סוכן עמוק וסביבת עבודה",
+    "type": "code",
+    "level": "deep",
+    "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\nfrom langchain.agents.middleware import TodoListMiddleware\nfrom deckgen import course\nfrom deckgen.agent import course_workspace\n\ndef run(course_id):\n    with course_workspace() as root:\n        agent = create_deep_agent(course.CourseModel(deep=True),\n            [course.prerequisites], skills=[\"/skills/\"],\n            middleware=[TodoListMiddleware()],\n            backend=FilesystemBackend(root, virtual_mode=True))\n        agent.invoke({\"messages\": [course.question(course_id)]})\n        return course.answer((root / \"answer.json\").read_text())",
+    "dependencies": [],
+    "input": "CS201",
+    "expected_output": [
+      "CS101",
+      "MA101"
+    ],
+    "output_kind": "illustrative",
+    "provenance": "adapted",
+    "content": [
+      "יצירת סוכן עמוק עם סביבת עבודה וירטואלית וקבצים מקומיים",
+      "שילוב מיומנויות עזר, ניהול רשימת משימות ואחסון תוצאה בקובץ",
+      "הרצת המערכת המלאה והפקת דרישות קדם עבור קורס CS201"
+    ],
+    "notes": "קוד זה מדגים שימוש בסוכן עמוק המנהל סביבת עבודה מבודדת. הסוכן מש-תמש במערכת קבצים וירטואלית, מנהל רשימת משימות עם TodoListMiddleware, נעזר במיומנויות ושומר את התוצאה הסופית בקובץ JSON ייעודי.",
+    "source_ids": ["lab4", "deepagents", "skills", "backends"]
+  },
+  {
+    "id": "s15",
+    "title": "רמה 4: יישום ומגבלות סוכנים עמוקים",
+    "type": "application",
+    "level": "deep",
+    "limitation": "דורש משאבי חישוב גבוהים ומורכבות ארכיטקטונית רבה",
+    "use_case": "פרויקטים מורכבים הדורשים ניהול קבצים, תכנון רב-שלבי ומיומנויות",
+    "saves": "תכנון משימות וניהול קבצים",
+    "developer": "הגדרת סביבת העבודה ומבנה המיומנויות",
+    "content": [
+      "יכולת התמודדות אוטונומית עם משימות פיתוח ארוכות ומורכבות",
+      "חיסכון משמעותי בפיתוח ידני של תכנון משימות וניהול קבצים"
+    ],
+    "notes": "סוכנים עמוקים חוסכים את הצורך לפתח ידנית תכנון משימות וניהול קבצים, אך דורשים מורכבות ארכיטקטונית רבה ומשאבי חישוב גבוהים, כאשר המפתח אחראי על הגדרת סביבת העבודה ומבנה המיומנויות.",
+    "source_ids": ["lab4", "deepagents", "skills", "backends"]
+  }
+]

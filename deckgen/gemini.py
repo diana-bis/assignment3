@@ -13,6 +13,7 @@ from pydantic import Field, ValidationError
 from .catalog import ROOT, Record
 from .paths import development_dir
 from .schema import General, load_inputs
+from .workflow import MAX_REQUESTS
 
 APPROVED_MODELS = frozenset({"gemini-3.5-flash-lite", "gemini-3.8-flash"})
 
@@ -109,8 +110,8 @@ class Meter:
     """Synchronous HTTP hooks count provider attempts, including SDK retries."""
 
     def __init__(self, limit, *, trace=None):
-        if type(limit) is not int or not 1 <= limit <= 10:
-            raise ValueError("Expected 1-10 requests")
+        if type(limit) is not int or not 1 <= limit <= MAX_REQUESTS:
+            raise ValueError(f"Expected 1-{MAX_REQUESTS} requests")
         self.limit = limit
         self.events = []
         self.trace = trace

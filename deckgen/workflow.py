@@ -12,6 +12,8 @@ from .paths import UnsafePath, development_dir, directory, output_path, spec_pat
 from .validate import check_outline, inspect_deck
 
 MAX_CORRECTIONS = 2
+# Per run, counting tool turns, repairs and one possible HTTP 503 retry.
+MAX_REQUESTS = 14
 
 
 @dataclass(frozen=True)

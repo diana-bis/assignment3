@@ -44,7 +44,7 @@
       "id": "s4",
       "title": "אבני בניין",
       "content": [
-        "המודל מחזיר הודעה והיישום מפעיל כלי."
+        "המודל מחזיר AIMessage והקוד מחזיר לו ToolMessage"
       ],
       "notes": "המודל מחזיר הודעה והיישום מפעיל כלי. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
@@ -54,8 +54,8 @@
       "level": "blocks",
       "api": [
         "ChatOpenAI",
-        "messages",
-        "@tool"
+        "@tool",
+        "bind_tools"
       ],
       "transition": "נתחיל בשאילתה אחת."
     },
@@ -71,7 +71,7 @@
       ],
       "type": "code",
       "level": "blocks",
-      "code": "from deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites\n\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    prompt = question(course_id)\n    proposal = model.invoke([prompt])\n    result = prerequisites.invoke(proposal.tool_calls[0])\n    final = model.invoke([prompt, proposal, result])\n    return answer(final.text)",
+      "code": "from langchain_core.tools import tool\nfrom deckgen.course import CourseModel, question, answer, search\n\n@tool\ndef prerequisites(course_id: str) -> str:\n    \"\"\"Find direct prerequisites in the course catalog.\"\"\"\n    return search(course_id)\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    ask = question(course_id)  # HumanMessage\n    ai = model.invoke([ask])  # AIMessage\n    found = prerequisites.invoke(ai.tool_calls[0])  # ToolMessage\n    return answer(model.invoke([ask, ai, found]).text)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -94,7 +94,9 @@
       "type": "application",
       "level": "blocks",
       "limitation": "היישום מנהל את הקריאות.",
-      "use_case": "בירור יחיד"
+      "use_case": "בירור יחיד",
+      "saves": "שכתוב ידני של פורמט ההודעות",
+      "developer": "הפעלת הכלי, סדר ההודעות והטיפול בשגיאות"
     },
     {
       "id": "s7",
@@ -125,7 +127,7 @@
       ],
       "type": "code",
       "level": "graph",
-      "code": "from deckgen.course import course_graph, answer\n\n\ndef run(course_id):\n    graph = course_graph()\n    state = graph.invoke({\"course_id\": course_id})\n    return answer(state[\"result\"])",
+      "code": "from langgraph.graph import START, StateGraph\nfrom deckgen.course import CourseState, lookup, route, answer\n\ndef run(course_id):\n    graph = StateGraph(CourseState)\n    graph.add_node(\"lookup\", lookup)\n    graph.add_node(\"found\", lambda s: {\"status\": \"found\"})\n    graph.add_node(\"unknown\", lambda s: {\"status\": \"unknown\"})\n    graph.add_edge(START, \"lookup\")\n    graph.add_conditional_edges(\"lookup\", route)\n    state = graph.compile().invoke({\"course_id\": course_id})\n    return answer(state[\"result\"])",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -148,7 +150,9 @@
       "type": "application",
       "level": "graph",
       "limitation": "נדרש תכנון מראש של מסלולים.",
-      "use_case": "בדיקת תנאי קבלה"
+      "use_case": "בדיקת תנאי קבלה",
+      "saves": "ניהול ידני של מעברים ועדכוני מצב",
+      "developer": "הגדרת המצב, הצמתים ותנאי הניתוב"
     },
     {
       "id": "s10",
@@ -202,13 +206,15 @@
       "type": "application",
       "level": "agent",
       "limitation": "מספר הצעדים משתנה.",
-      "use_case": "שאלת המשך"
+      "use_case": "שאלת המשך",
+      "saves": "כתיבת לולאת המודל והכלים",
+      "developer": "בחירת הכלים, מגבלת הצעדים ובדיקת התשובה"
     },
     {
       "id": "s13",
       "title": "מסגרת לסוכן",
       "content": [
-        "תכנון וקבצים מסייעים בארגון המשימה."
+        "תכנון, קבצים והאצלה לסוכן משנה לפי הצורך"
       ],
       "notes": "תכנון וקבצים מסייעים בארגון המשימה. בקשו מהסטודנטים להסביר מי אחראי לביצוע הפעולה וכיצד אפשר לבדוק את התוצאה מול הקטלוג המקומי בלי להסתמך על תשובת המודל.",
       "source_ids": [
@@ -217,7 +223,8 @@
       "type": "mechanism",
       "level": "deep",
       "api": [
-        "create_deep_agent"
+        "create_deep_agent",
+        "write_todos"
       ],
       "transition": "נוסיף תכנון ושמירת תוצרים."
     },
@@ -233,7 +240,7 @@
       ],
       "type": "code",
       "level": "deep",
-      "code": "from deckgen.agent import deep_lookup\nfrom deckgen.course import answer\n\n\ndef run(course_id):\n    state, saved = deep_lookup(course_id)\n    return answer(saved)",
+      "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\nfrom langchain.agents.middleware import TodoListMiddleware\nfrom deckgen import course\nfrom deckgen.agent import course_workspace\n\ndef run(course_id):\n    with course_workspace() as root:\n        agent = create_deep_agent(course.CourseModel(deep=True),\n            [course.prerequisites], skills=[\"/skills/\"],\n            middleware=[TodoListMiddleware()],\n            backend=FilesystemBackend(root, virtual_mode=True))\n        agent.invoke({\"messages\": [course.question(course_id)]})\n        return course.answer((root / \"answer.json\").read_text())",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [
@@ -256,7 +263,9 @@
       "type": "application",
       "level": "deep",
       "limitation": "ניהול קבצים דורש הרשאות מתאימות.",
-      "use_case": "הכנת מדריך לימוד"
+      "use_case": "הכנת מדריך לימוד",
+      "saves": "הקמת תכנון, קבצים וטעינת מיומנויות",
+      "developer": "הרשאות, תוכן המיומנות ואימות התוצרים"
     },
     {
       "id": "s16",

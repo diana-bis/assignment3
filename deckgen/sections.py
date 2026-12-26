@@ -1,5 +1,6 @@
 """Immutable section versions, targeted repairs and deterministic assembly."""
 import json
+import re
 from copy import deepcopy
 from hashlib import sha256
 
@@ -16,6 +17,20 @@ class SectionError(ValueError):
 def write(path, data):
     with path.open("x", encoding="utf-8", newline="\n") as f:
         f.write(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+
+
+def trim_closers(raw):
+    """Split off stray closing brackets after one complete JSON value.
+
+    Nothing else is tolerated, so slide content is never guessed or altered.
+    """
+    text = raw.strip()
+    try:
+        _, end = json.JSONDecoder().raw_decode(text)
+    except ValueError:
+        return raw, ""
+    extra = text[end:].strip()
+    return (text[:end], extra) if re.fullmatch(r"[\]}\s]+", extra) else (raw, "")
 
 
 class Sections:
@@ -60,6 +75,11 @@ class Sections:
     def submit(self, name, raw):
         if name not in SECTIONS or name != self.next_name:
             raise SectionError("Submit A, B and C once, in order")
+        received = raw
+        raw, extra = trim_closers(raw)
+        if extra:
+            write(directory(self.outputs, name) / f"received-{self.round}.txt", received)
+            self.events.append(dict(event="trimmed", section=name, removed=extra))
         self._freeze(name, raw)
 
     def validate(self, skill_check):
@@ -101,9 +121,18 @@ class Sections:
                 context.extend({k: s[k] for k in ("id", "title", "level", "api", "source_ids",
                                "transition", "dependencies") if k in s}
                                for s in part if isinstance(s, dict))
-        return dict(next_section=self.next_name, errors=self.errors, context=context,
+        return dict(instruction=self.instruction(), next_section=self.next_name, errors=self.errors, context=context,
                     corrections_left=MAX_CORRECTIONS-self.round,
                     retry=not self.next_name and bool(self.errors) and self.round < MAX_CORRECTIONS)
+
+    def instruction(self):
+        """State the single valid next step, so errors do not prompt an early resend."""
+        if self.next_name:
+            return (f"Submit section {self.next_name} now. Never resend a section. "
+                    "Reported errors are repaired together after section C.")
+        if self.errors:
+            return "Fix all listed errors in one repair_sections call. Never use submit_section."
+        return "All sections are accepted. Call build_deck with the returned spec_path."
 
     def repair(self, raw):
         if self.next_name or not self.errors or self.round >= MAX_CORRECTIONS:
@@ -140,7 +169,9 @@ class Sections:
                 raise ValueError
             updated[name] = part
         fields = {"skill_code": "code", "skill_api": "api", "skill_notes": "notes",
-                  "diagram": "content"}
+                  "diagram": "content", "skill_messages": "content",
+                  "skill_delegation": "content", "skill_saves": "saves",
+                  "skill_developer": "developer", "overflow": "content"}
         for edit in changes.get("patches", []):
             sid, field = edit["slide_id"], edit["field"]
             name, index = next(((n, i) for n, slots in self.spec["sections"].items()

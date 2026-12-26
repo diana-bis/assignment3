@@ -2,7 +2,7 @@
 
 The University Course Assistant teaches four levels of abstraction through one question. Which courses must a student complete before CS201? All four examples query the same [synthetic catalog](data/courses.json) and return CS101 and MA101.
 
-**Start with the [22-slide Hebrew PDF](outputs/phase5b/corrected/presentation.pdf) or the [editable PowerPoint with speaker notes](outputs/phase5b/corrected/presentation.pptx).** The submitted teaching edition was built offline from the [corrected outline](outputs/phase5b/corrected/outline.json). The [change log](changes.md) describes the revisions to the original Gemini output.
+**Start with the [22-slide Hebrew PDF](outputs/final/presentation.pdf) or the [editable PowerPoint with speaker notes](outputs/final/presentation.pptx).** The submitted teaching edition was built offline from the [corrected outline](outputs/final/outline.json). The [manual revision record](changes.md) describes the revisions to the original Gemini output.
 
 ## Install
 
@@ -42,7 +42,7 @@ python -m scripts.reviewed_deck outputs/development/reviewed-rebuild
 
 The [command](scripts/reviewed_deck.py) loads the corrected outline, checks the schema, catalog, approved sources and Skill rules, then calls [build_deck](deckgen/builder.py) in reviewed mode. It saves one `presentation.pptx`, reopens it, checks the links and prints the results. Existing files are protected against overwrite. Choose a different destination to repeat the command.
 
-Cell 54 uses the same builder and independent [validator](deckgen/validate.py). It assigns a fresh run ID and prints the paths to `outputs/development/reviewed/<id>/presentation.pptx` and `reports/development/reviewed/<id>/validation.json`. The CLI prints its checks to the terminal. Compare the [reviewed validation report](reports/phase5b/corrected/validation.json) and [correction report](reports/phase5b/corrected/corrections.md). ZIP timestamps can change the file hash across builds even when slide contents match.
+Cell 54 uses the same builder and independent [validator](deckgen/validate.py). It assigns a fresh run ID and prints the paths to `outputs/development/reviewed/<id>/presentation.pptx` and `reports/development/reviewed/<id>/validation.json`. The CLI prints its checks to the terminal. Compare the [reviewed validation report](reports/final/validation.json) and [correction report](changes.md#slide-corrections). ZIP timestamps can change the file hash across builds even when slide contents match.
 
 ### Optional full Deep Agent generation with Gemini
 
@@ -53,31 +53,41 @@ Cell 54 uses the same builder and independent [validator](deckgen/validate.py). 
 
 The [controller](deckgen/presentation.py) stages the [brief](data/brief.json), [sources](data/sources.json), catalog, reviewed examples, [outline schema](schemas/outline.schema.json) and [presentation Skill](workspace/skills/four-levels-he-deck/SKILL.md) in a restricted workspace. The agent reads the Skill, plans and submits slides 1–6, 7–15 and 16–22. The [section controller](deckgen/sections.py) checks each section and the combined outline. It retains versions and targets failed fields for repair. The agent invokes the builder through a controlled tool. The controller checks actual receipts and the saved file. Delegation and shell execution are disabled.
 
-The [Gemini request meter](deckgen/gemini.py) counts actual provider sends, including tool continuations and retries. Each full run permits at most ten sends and two correction rounds in total. Requests are spaced by at least 15 seconds. One HTTP 503 retry may be allowed within the budget after a minimum 45-second wait. There is no paid fallback. Capacity, quota, timeouts and extra tool turns can prevent completion. Check the controller status and artifact checks separately.
+The [Gemini request meter](deckgen/gemini.py) counts actual provider sends, including tool continuations and retries. Each full run permits at most fourteen sends and two correction rounds in total. Requests are spaced by at least 15 seconds. One HTTP 503 retry may be allowed within the budget after a minimum 45-second wait. There is no paid fallback. Capacity, quota, timeouts and extra tool turns can prevent completion. Check the controller status and artifact checks separately.
 
 ## Four abstraction levels
 
+Each workflow loads one Skill into its own workspace. The presentation generator uses [four-levels-he-deck](workspace/skills/four-levels-he-deck/SKILL.md) to produce and check slides. The Level 4 example uses [course-lookup](workspace/skills/course-lookup/SKILL.md) to choose the prerequisite tool and save an answer. The example runs independently of deck generation.
+
 | Slides | Implementation | Responsibility illustrated |
 |---|---|---|
-| 4–6 | [Building blocks](data/examples/blocks.py) | The application explicitly executes the proposed tool call and passes its result back to the model. |
-| 7–9 | [LangGraph](data/examples/graph.py) | A typed state records the course ID, result and status. A conditional edge routes lookup to found or unknown. |
+| 4–6 | [Building blocks](data/examples/blocks.py) | Declares a tool with `@tool`. The application explicitly executes the proposed call and passes its result back to the model. |
+| 7–9 | [LangGraph](data/examples/graph.py) | Builds a `StateGraph`. A typed state records the course ID, result and status. A conditional edge routes lookup to found or unknown. |
 | 10–12 | [LangChain agent](data/examples/agent.py) | `create_agent` manages the model/tool loop. Middleware records the tool name and status. |
-| 13–15 | [Deep Agent](data/examples/deep.py) | `create_deep_agent` combines planning, a [lookup Skill](workspace/skills/course-lookup/SKILL.md) and a temporary filesystem. The saved answer is compared with the final message. |
+| 13–15 | [Deep Agent](data/examples/deep.py) | `create_deep_agent` combines planning, a [lookup Skill](workspace/skills/course-lookup/SKILL.md) and a temporary filesystem. The answer is read back from the saved file. Delegation to subagents is optional and disabled here. |
 
 In [deckgen/course.py](deckgen/course.py), `@tool` wraps the typed Python lookup function and exposes its name, description and input schema. `bind_tools` makes the tool available. A `HumanMessage` carries the question. The returned `AIMessage.tool_calls` describes a proposed action. Only `prerequisites.invoke(call)` performs the lookup and returns a `ToolMessage` with the matching call ID. Cells 18–19 demonstrate this distinction. The local `CourseModel` scripts model decisions using the interface taught with `ChatOpenAI`. The framework calls and the catalog lookup execute locally. No OpenAI credentials are needed.
 
-## Original execution evidence
+## Execution evidence
 
-Run `d385104ab85a4fc19314663fedf7d08a` recorded **10 successful HTTP requests, zero retries and one repair**. The [first combined check](reports/phase5b/original/sections/combined-0.json) flagged source attribution on slide 3 and notes on slide 22. Sections A and C were repaired, B was retained and the [second combined check](reports/phase5b/original/sections/combined-1.json) passed.
+Run `f0d62c4f1241469c90b77f44dcc9af79` finished as **`passed` with 10 successful HTTP requests, zero retries and one repair**. The [first combined check](reports/gemini-run/sections/combined-0.json) flagged fields on slides 4, 18, 20 and 22. Sections A and C were repaired, B was retained and the [second combined check](reports/gemini-run/sections/combined-1.json) passed.
 
-The [original outline](outputs/phase5b/original/0/outline.json) produced a [22-slide deck](outputs/phase5b/original/0/presentation.pptx) that [passed independent validation](reports/phase5b/original/0/checks.json) with three warnings. The controller recorded **request_limit** before completing the final plan update. The [summary](reports/phase5b/original/summary.json) therefore has no approved final path. The [trace](reports/phase5b/original/trace.jsonl) preserves the Skill read, submissions, repair, build and verdict.
+The [agent's outline](outputs/gemini-run/0/outline.json) produced a [22-slide deck](outputs/gemini-run/0/presentation.pptx) that [passed independent validation](reports/gemini-run/0/checks.json) with one warning. The [trace](reports/gemini-run/trace.jsonl) preserves the Skill read, submissions, repair, build and verdict, and the [summary](reports/gemini-run/summary.json) records the outcome.
 
-The [SHA-256 inventory](reports/phase5b/original.sha256) covers ten original outputs and eleven reports. Paths embedded in the original records describe the historical run. Cell 56 reads the archived copies. The corrected outline is a documented educational revision. Rebuilding it does not replay a Gemini conversation.
+Visual review then found clipped code and other layout defects that the validator had missed. The [revision record](changes.md) lists the fixes and every edited slide. The submitted deck is therefore a corrected edition of the agent's output. Rebuilding it does not replay a Gemini conversation.
+
+The [SHA-256 inventory](reports/gemini-run.sha256) covers ten outputs and eleven reports. Paths embedded in the records describe the historical run. Cell 56 reads the archived copies.
+
+An earlier run, `d385104ab85a4fc19314663fedf7d08a`, stopped at its former ten-request limit. Its [outputs](outputs/original/0/outline.json), [reports](reports/original/summary.json) and [inventory](reports/original.sha256) are also kept.
+
+## Course materials
+
+The original Lab 4 notebook, `slide_kit.py` and one-slide Skill come from the course repository under the MIT License. [Third-party notices](THIRD_PARTY_NOTICES.md) list the unmodified copies and the adapted layout code.
 
 ## Tests and visual review
 
 ```powershell
-python -m pytest -q
+python -m pytest tests/ -q
 python -m pytest -q tests/test_reviewed_deck.py
 ```
 

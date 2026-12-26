@@ -1,0 +1,1 @@
+{"version": 0, "sha256": "ac464c64e16589f8901cb9ce27ef727c375aae74243a74a7d19db7d0c045d109", "errors": [{"section": "A", "slide": "s04", "field": "content", "detail": "['content', 0]: String should match pattern '[א-ת]'", "invalid_value": "CourseModel stands in for ChatOpenAI offline"}]}

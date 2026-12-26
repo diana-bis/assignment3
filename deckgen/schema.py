@@ -98,6 +98,9 @@ class Application(Slide):
     level: Level
     limitation: Hebrew
     use_case: Hebrew
+    # Shown in the comparison table. Optional so earlier outlines remain readable.
+    saves: Hebrew | None = None
+    developer: Hebrew | None = None
 
 
 SlideSpec = Annotated[General | Mechanism | Example | Application,

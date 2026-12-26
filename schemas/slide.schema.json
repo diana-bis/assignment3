@@ -60,6 +60,32 @@
           "pattern": "[א-ת]",
           "title": "Use Case",
           "type": "string"
+        },
+        "saves": {
+          "anyOf": [
+            {
+              "pattern": "[א-ת]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Saves"
+        },
+        "developer": {
+          "anyOf": [
+            {
+              "pattern": "[א-ת]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Developer"
         }
       },
       "required": [

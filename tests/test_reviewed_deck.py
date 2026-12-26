@@ -25,7 +25,7 @@ assert "deckgen.gemini" not in sys.modules
 """
     subprocess.run([sys.executable, "-B", "-c", guard, str(tmp_path)],
                    env=env, cwd=ROOT, check=True)
-    original = ROOT / "outputs/phase5b/corrected/presentation.pptx"
+    original = ROOT / "outputs/final/presentation.pptx"
     with ZipFile(original) as expected, ZipFile(tmp_path / original.name) as actual:
         for name in expected.namelist():
             if name.startswith(("ppt/slides/", "ppt/notesSlides/")):

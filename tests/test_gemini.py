@@ -103,14 +103,14 @@ def test_preview(offline, tmp_path):
 
 def test_hard_cap():
     with pytest.raises(ValueError):
-        gemini.Meter(11)
-    meter = gemini.Meter(10)
+        gemini.Meter(15)
+    meter = gemini.Meter(14)
     before = meter.hooks()["request"][0]
-    for _ in range(10):
+    for _ in range(14):
         before(httpx.Request("POST", f"https://{gemini.HOST}/v1beta/models/{gemini.MODEL}:generateContent"))
     with pytest.raises(gemini.RequestBlocked):
         before(httpx.Request("POST", "https://example.invalid"))
-    assert len(meter.events) == 10 and meter.stop == "request_limit"
+    assert len(meter.events) == 14 and meter.stop == "request_limit"
 
 
 def test_prompt_uses_catalog_and_hebrew_example():

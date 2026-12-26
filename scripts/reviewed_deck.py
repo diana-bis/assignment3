@@ -33,4 +33,4 @@ def render(source, destination):
 
 
 if __name__ == "__main__":
-    render(ROOT / "outputs/phase5b/corrected/outline.json", Path(sys.argv[1]))
+    render(ROOT / "outputs/final/outline.json", Path(sys.argv[1]))

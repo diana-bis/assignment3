@@ -3,6 +3,10 @@ outputs/**/outline.json text eol=lf
 # Preserve the original line endings of the captured Gemini evidence.
 reports/phase5a/** -text whitespace=cr-at-eol
 # Preserve all original Phase 5B receipts and section hashes across checkouts.
-outputs/phase5b/original/** -text whitespace=cr-at-eol
-reports/phase5b/original/** -text whitespace=cr-at-eol
-reports/phase5b/original.sha256 text eol=lf
+outputs/original/** -text whitespace=cr-at-eol
+reports/original/** -text whitespace=cr-at-eol
+reports/original.sha256 text eol=lf
+# Preserve the completed Gemini run behind the submitted deck.
+outputs/gemini-run/** -text whitespace=cr-at-eol
+reports/gemini-run/** -text whitespace=cr-at-eol
+reports/gemini-run.sha256 text eol=lf

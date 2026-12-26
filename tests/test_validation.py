@@ -41,7 +41,7 @@ def test_real_mutations(original, tmp_path):
     code._p.pPr.set("rtl", "1")
     code.runs[0].font.name = "Arial"
     shape(slides[6], "content").text = "Changed"
-    cell = shape(slides[15], "comparison").table.cell(1, 1)
+    cell = shape(slides[15], "comparison").table.cell(1, 2)
     cell.text_frame.paragraphs[0].runs[0].font.size = Pt(8)
     cell.text_frame.paragraphs[0]._p.pPr.set("rtl", "1")
     path = tmp_path / "mutated.pptx"
@@ -52,8 +52,8 @@ def test_real_mutations(original, tmp_path):
     assert {("notes", "s1", None), ("font_size", "s2", "title"),
             ("bounds", "s2", "title"), ("direction", "s3", "node-0"),
             ("monospace", "s5", "code"), ("direction", "s5", "code"),
-            ("content", "s7", "content"), ("font_size", "s16", "comparison[1,1]"),
-            ("direction", "s16", "comparison[1,1]")} <= errors
+            ("content", "s7", "content"), ("font_size", "s16", "comparison[1,2]"),
+            ("direction", "s16", "comparison[1,2]")} <= errors
 
 
 def test_missing_corrupt_and_invalid(tmp_path):

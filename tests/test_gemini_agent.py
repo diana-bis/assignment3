@@ -11,6 +11,7 @@ from deckgen import gemini, workflow
 from deckgen.catalog import ROOT
 from deckgen.presentation import LIVE_READS, PresentationRun
 from deckgen.validate import inspect_deck
+from support import current_rules
 
 
 def call(name, **args):
@@ -310,7 +311,7 @@ def test_retry_blocked_at_transport():
 def section_calls(attempt=2, *, valid=False):
     """Replay the three real sections. Only the model fixture supplies corrections."""
     folder = ROOT / "tests/fixtures/gemini/72a290fb95294119a156720be4f751f5"
-    slides = json.loads((folder / f"attempt-{attempt}.json").read_bytes())["slides"]
+    slides = current_rules(json.loads((folder / f"attempt-{attempt}.json").read_bytes()))["slides"]
     if valid:
         # The reviewed standalone examples have documentation keys in these fields.
         from deckgen.schema import load_inputs
@@ -415,3 +416,30 @@ def test_structural_replacement_and_field_repairs_in_one_round(drive):
                             build(0), DONE], sectioned=True)
     assert result["status"] == "passed" and result["corrections"] == 1
     assert (job.outputs / "sections/B/0.json").read_bytes() == b"{"
+
+
+def test_resent_section_is_redirected_without_ending_the_run(drive):
+    """Gemini run 9ae5ae20 resent a section to fix its errors before finishing C."""
+    a, b, c = section_calls(valid=True)
+    changed = json.loads(a[0]["functionCall"]["args"]["slides_json"])
+    changed[0]["title"] = "כותרת אחרת"
+    resent = [call("submit_section", section="A", slides_json=json.dumps(changed))]
+    job, result, sent = drive([READ, PLAN, a, resent, b, c, resent, build(0), DONE],
+                              sectioned=True)
+    assert result["status"] == "passed", job.events[-3:]
+    assert result["corrections"] == 0
+    assert [e["section"] for e in job.events if e["event"] == "out_of_order"] == ["A", "A"]
+    # The accepted version stays frozen, and each reply names the next step.
+    saved = json.loads((job.outputs / "0/outline.json").read_bytes())
+    assert saved["slides"][0]["title"] != "כותרת אחרת"
+    assert "Submit section B now" in json.dumps(sent[4]["contents"])
+    assert "Call build_deck" in json.dumps(sent[7]["contents"])
+
+
+def test_section_errors_name_the_next_step(drive):
+    a, b, c = section_calls()
+    job, result, sent = drive([READ, PLAN, a, b, c, patch_deps("s08", "s11", "s14"),
+                               build(0), DONE], sectioned=True)
+    assert result["status"] == "passed"
+    assert "Submit section C now" in json.dumps(sent[4]["contents"])
+    assert "one repair_sections call" in json.dumps(sent[5]["contents"][-1])

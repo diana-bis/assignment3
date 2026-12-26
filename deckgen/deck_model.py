@@ -10,6 +10,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from .catalog import Catalog
 from .schema import Brief, Registry
 from .scripted_outline import compose
+from .workflow import MAX_REQUESTS
 
 SKILL = "/skills/four-levels-he-deck/SKILL.md"
 INPUTS = ("brief.json", "sources.json", "courses.json", "examples.json")
@@ -31,7 +32,7 @@ def file_body(text):
 class DeckScript(BaseChatModel):
     model_name: str = "assignment3:scripted-deck"
     scenario: Literal["clean", "repair", "persistent"] = "clean"
-    budget: int = 10
+    budget: int = MAX_REQUESTS
     events: list[dict]
     bound: tuple[str, ...] = ()
 
@@ -50,7 +51,7 @@ class DeckScript(BaseChatModel):
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         number = 1 + sum(e["event"] == "request" for e in self.events)
-        if number > min(10, self.budget):
+        if number > min(MAX_REQUESTS, self.budget):
             raise RequestLimit("Request limit reached")
         self.events.append({"event": "request", "number": number})
         calls = self.decide(messages)

@@ -26,7 +26,7 @@
       ],
       "type": "code",
       "level": "blocks",
-      "code": "from deckgen.course import CourseModel, question, answer\nfrom deckgen.course import prerequisites\n\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    prompt = question(course_id)\n    proposal = model.invoke([prompt])\n    result = prerequisites.invoke(proposal.tool_calls[0])\n    final = model.invoke([prompt, proposal, result])\n    return answer(final.text)",
+      "code": "from langchain_core.tools import tool\nfrom deckgen.course import CourseModel, question, answer, search\n\n@tool\ndef prerequisites(course_id: str) -> str:\n    \"\"\"Find direct prerequisites in the course catalog.\"\"\"\n    return search(course_id)\n\ndef run(course_id):\n    model = CourseModel().bind_tools([prerequisites])\n    ask = question(course_id)  # HumanMessage\n    ai = model.invoke([ask])  # AIMessage\n    found = prerequisites.invoke(ai.tool_calls[0])  # ToolMessage\n    return answer(model.invoke([ask, ai, found]).text)",
       "dependencies": [],
       "input": "CS201",
       "expected_output": [

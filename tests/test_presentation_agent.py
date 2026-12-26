@@ -76,11 +76,11 @@ def test_persistent_content_error(tmp_path):
 
 def test_budget(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
-        PresentationRun(root=tmp_path, budget=11)
+        PresentationRun(root=tmp_path, budget=15)
     monkeypatch.setattr(DeckScript, "decide", lambda self, messages: [
         ("read_file", {"file_path": SKILL})])
     result = PresentationRun(root=tmp_path).execute()
-    assert result["requests"] == 10 and result["status"] == "request_limit"
+    assert result["requests"] == 14 and result["status"] == "request_limit"
     assert not result["path"]
 
 
